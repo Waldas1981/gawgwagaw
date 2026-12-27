@@ -4,9 +4,9 @@
 
 - `UniversalHammerPlugin` wires services and owns startup/shutdown ordering.
 - `weapon.WeaponService` creates and recognizes the PDC-marked item and switches item models.
-- `ability.AbilityManager` validates activation and dispatches to ten stateless handlers in `ability.impl`.
+- `ability.AbilityManager` validates activation and dispatches to eleven stateless handlers in `ability.impl`.
 - `ability.AbilityContext` exposes safe targeting, damage, velocity, particles, sounds, and tracked scheduling.
-- `animation.AnimationService` owns temporary `ItemDisplay` instances and idle tasks.
+- `animation.AnimationService` owns temporary `ItemDisplay` instances, including the bounded storm-model display, and idle tasks.
 - `animation.ParticleService` provides bounded ring, sphere, beam, and column primitives.
 - `core.TaskRegistry` owns delayed/repeating tasks, enforces a global ceiling, and supports owner cancellation.
 - `cooldown.CooldownService` caches online trackers and persists expiry timestamps in player PDC.

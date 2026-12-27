@@ -20,7 +20,10 @@ an explicitly configured HTTPS URL.
    checker. The plugin refreshes an existing held hammer on join, equip, and ability use when possible.
 
 The item uses the namespaced item model `universalhammer:universal_hammer`. Operators receive the same
-persistent hammer with `universalhammer:universal_hammer_admin`; this is not a separate item.
+persistent hammer with `universalhammer:universal_hammer_admin`; this is not a separate item. The `storm`
+ability uses the temporary `universalhammer:storm_hammer` item model with the 13 `storm_material_*` textures.
+Its oriented cuboid segments use the multi-axis `x`/`y`/`z` rotation format introduced in Minecraft 1.21.11;
+use the matching Minecraft Java Edition 26.3 client. Older clients are not supported by this storm model.
 
 ## Optional automatic delivery
 

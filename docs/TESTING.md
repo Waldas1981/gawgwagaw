@@ -7,7 +7,7 @@ The JUnit suite covers:
 - ring geometry, radius boundaries, and clamped interpolation;
 - independent cooldowns, expiry, snapshots, restoration, and invalid durations;
 - progression levels, thresholds, upgrade costs, and maximum-tier behavior;
-- all ten ability identifiers, aliases, and settings validation;
+- all eleven ability identifiers, aliases, and settings validation;
 - operator bypass rules and regular-player permission/progression enforcement;
 - resource-pack ZIP extraction, path traversal rejection, and entry/size limits.
 
@@ -15,7 +15,7 @@ Run with `mvn clean verify`. A passing unit suite is not evidence of real server
 
 ## Current CI coverage
 
-The `verify` job regenerates the hammer model from `hammer.glb`, runs four server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite (including bounded resource-pack extraction tests), builds and validates the standalone resource-pack ZIP, and verifies that the same ZIP is embedded in the plugin JAR. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks both startup errors and the exported ZIP/extracted files. A successful smoke job verifies **initialization, reload, and embedded-pack export only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance. A separate `release` job runs only on manual workflow dispatch, after both jobs pass, and refuses to overwrite an existing release.
+The `verify` job regenerates the hammer and storm models from their GLBs, runs eleven server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite (including bounded resource-pack extraction tests), builds and validates the standalone resource-pack ZIP, and verifies that the same ZIP is embedded in the plugin JAR. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks both startup errors and the exported ZIP/extracted files. A successful smoke job verifies **initialization, reload, and embedded-pack export only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance. A separate `release` job runs only on manual workflow dispatch, after both jobs pass, and refuses to overwrite an existing release.
 
 ## Required Paper 26.3 integration checks
 
@@ -29,10 +29,12 @@ These are designed checks, not claims of completed results:
 - [ ] OPs can select and activate every enabled ability while regular players remain restricted; disabled abilities and terrain protection remain enforced.
 - [ ] The OP appearance is applied to existing and newly given hammers and restores correctly if operator status changes.
 - [ ] Two players activate different abilities simultaneously without crossing cooldowns or task ownership.
-- [ ] Player quit, world change, and reload cancel visual tasks and remove displays.
+- [ ] Player quit, world change, and reload cancel visual tasks and remove normal and storm displays.
+- [ ] The storm ability respects its cooldown, unlock level, duration, and task/entity limits; effect lightning causes no fire or block changes.
 - [ ] Cooldowns, XP, essence, tier, and selected ability survive a restart.
 - [ ] GUI clicks cannot affect another player's inventory or select locked abilities.
 - [ ] Resource pack loads with no missing model/texture errors in a real client.
+- [ ] The storm model's angled/curved segments render in first person, third person, GUI, and as a temporary ItemDisplay; no solid-slab fallback appears.
 - [ ] Overcharge model and damage modifier expire and restore correctly.
 - [ ] No terrain changes occur with the default configuration.
 - [ ] A short multiplayer run checks tick time, entity count, task count, and memory.

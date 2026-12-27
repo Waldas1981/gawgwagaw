@@ -59,6 +59,10 @@ public final class HammerConfig {
         return string("weapon.admin-model", "universal_hammer_admin", 64);
     }
 
+    public String stormModel() {
+        return string("weapon.storm-model", "storm_hammer", 64);
+    }
+
     public boolean weaponUnbreakable() {
         return bool("weapon.unbreakable", true);
     }

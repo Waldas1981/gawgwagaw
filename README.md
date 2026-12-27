@@ -1,6 +1,6 @@
 # Universal Hammer
 
-Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, ten distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
+Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, eleven distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
 
 > **Status:** initial implementation. GitHub Actions compiles with Java 25, runs the unit suite, packages the resource pack, and starts a disposable Paper 26.3 server to verify plugin enablement and `/hammer reload`. Real-client rendering and multiplayer ability/performance tests remain unverified; see `docs/TESTING.md` for the verification matrix.
 
@@ -16,9 +16,9 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 1. Build with `mvn clean verify` using JDK 25 and Maven. The build embeds `UniversalHammer-resource-pack.zip` inside the plugin JAR.
 2. Copy only `target/UniversalHammer-0.1.0.jar` into the server's `plugins/` directory; no separate pack file is required on the server.
 3. Start the server once. With `resource-pack.auto-export: true` (the default), the plugin exports the embedded ZIP to `plugins/UniversalHammer/UniversalHammer-resource-pack.zip` and unpacks it to `plugins/UniversalHammer/resource-pack/`.
-4. Copy that exported ZIP to the client's resource-pack folder, or host it at an HTTPS URL. The standalone development pack can also be built with `python3 scripts/build_resource_pack.py`. To regenerate the supplied GLB conversion first, run `python3 scripts/convert_hammer_glb.py`; see `docs/MODEL_PIPELINE.md`.
+4. Copy that exported ZIP to the client's resource-pack folder, or host it at an HTTPS URL. The standalone development pack can also be built with `python3 scripts/build_resource_pack.py`. To regenerate the supplied GLB conversions first, run `python3 scripts/convert_hammer_glb.py` and `python3 scripts/convert_storm_glb.py`; see `docs/MODEL_PIPELINE.md`.
 5. On the Minecraft Java client, open **Settings → Resource Packs → Open Pack Folder**, put the ZIP there, reload the list, and enable **Universal Hammer — original weapon models and textures**. Use a matching Minecraft Java Edition 26.3 client. See [the client pack guide](docs/CLIENT_RESOURCE_PACK.md) for troubleshooting.
-6. The item uses the namespaced `universalhammer:universal_hammer` item model. Operators use the same persistent hammer with the `universalhammer:universal_hammer_admin` appearance.
+6. The item uses the namespaced `universalhammer:universal_hammer` item model. Operators use the same persistent hammer with the `universalhammer:universal_hammer_admin` appearance. The `storm` ability temporarily displays `universalhammer:storm_hammer`; it does not replace the persistent hammer item.
 
 Embedding the pack does not automatically push it to clients. Paper resource-pack delivery requires a download URL, so manual installation remains the default. For optional automatic delivery, host the exported ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy. A black/magenta checker means the client is missing a texture/model; installing or enabling the matching pack is required before real-client rendering can be verified.
 
@@ -36,11 +36,11 @@ Embedding the pack does not automatically push it to clients. Paper resource-pac
 - **`/hammer give [player]`:** give a hammer (operator permission).
 - **`/hammer reload`:** reload configuration and messages (operator permission).
 
-Ability identifiers are `titan_impact`, `gravity_crush`, `thunderfall`, `earthbreaker`, `void_collapse`, `meteor_descent`, `cyclone_smash`, `dimensional_rift`, `overcharge`, and `worldbreaker`.
+Ability identifiers are `titan_impact`, `gravity_crush`, `thunderfall`, `storm` (alias `storm_hammer`), `earthbreaker`, `void_collapse`, `meteor_descent`, `cyclone_smash`, `dimensional_rift`, `overcharge`, and `worldbreaker`.
 
 ## Operator mode
 
-A server operator (`player.isOp()`) receives the OP/insane appearance on the same hammer and can select and activate all ten abilities, bypassing progression locks and the individual ability permission checks. Ability enable/disable settings, cooldowns, casting locks, and terrain protection still apply. The `universalhammer.admin` permission remains the management-command permission; being granted that permission without operator status does not unlock every ability.
+A server operator (`player.isOp()`) receives the OP/insane appearance on the same hammer and can select and activate all eleven abilities, bypassing progression locks and the individual ability permission checks. Ability enable/disable settings, cooldowns, casting locks, and terrain protection still apply. The `universalhammer.admin` permission remains the management-command permission; being granted that permission without operator status does not unlock every ability.
 
 ## Abilities
 
@@ -49,6 +49,7 @@ A server operator (`player.isOp()`) receives the OP/insane appearance on the sam
 | Titan Impact | Delayed radial ground shockwave | 8 s |
 | Gravity Crush | Gravity-well pull followed by impact | 12 s |
 | Thunderfall | Visual lightning strike; no fire-causing real strike | 10 s |
+| Storm Hammer | Temporary segmented storm model and effect-only lightning impact | 16 s |
 | Earthbreaker | Expanding, terrain-safe visual fractures | 14 s |
 | Void Collapse | Imploding dark-energy rings and burst | 16 s |
 | Meteor Descent | Descending particle meteor and radial impact | 18 s |
@@ -61,7 +62,7 @@ Each ability now has a distinct layered visual sequence: charge spirals, target 
 
 ## Configuration and localization
 
-The main file is `src/main/resources/config.yml`, installed as `plugins/UniversalHammer/config.yml`. It covers weapon damage and normal/Overcharged/operator model selection, every ability, Overcharge, progression, particle quality, task/entity limits, animation durations, GUI rows/title, resource-pack export, and messages.
+The main file is `src/main/resources/config.yml`, installed as `plugins/UniversalHammer/config.yml`. It covers weapon damage and normal/Overcharged/operator/storm model selection, every ability, Overcharge, progression, particle quality, task/entity limits, animation durations, GUI rows/title, resource-pack export, and messages. The storm model requires a Minecraft 26.3 client because its angled pieces use multi-axis element rotations.
 
 Invalid numeric values, materials, booleans, and durations fall back to safe defaults with a log warning instead of crashing startup. `messages_en.yml` and `messages_fr.yml` are included; set `locale: fr` for French or add another `messages_<locale>.yml` file. English is the fallback.
 
@@ -84,13 +85,14 @@ See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for 
 # JDK 25 and Maven required for the Java build
 mvn clean verify
 python3 scripts/convert_hammer_glb.py
+python3 scripts/convert_storm_glb.py
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 python3 scripts/build_resource_pack.py
 python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
 python3 scripts/validate_plugin_pack.py --plugin-jar target/UniversalHammer-0.1.0.jar
 ```
 
-The Java unit tests cover server-independent geometry, cooldown state, progression math, ability metadata, and safe resource-pack extraction. The Python tests cover GLB geometry/UV validation and texture conversion. These checks do **not** prove real Paper compatibility or client rendering. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
+The Java unit tests cover server-independent geometry, cooldown state, progression math, ability metadata, and safe resource-pack extraction. The Python tests cover hammer GLB geometry/UV validation, storm ribbon segmentation and oriented rotations, and texture conversion. These checks do **not** prove real Paper compatibility or client rendering. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
 
 ## Project status and releases
 

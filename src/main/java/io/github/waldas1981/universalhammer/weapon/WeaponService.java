@@ -56,6 +56,22 @@ public final class WeaponService {
         return item;
     }
 
+    /** Creates the non-persistent item used by the storm ability's ItemDisplay. */
+    public ItemStack createStormHammer(Player player) {
+        ItemStack item = ItemStack.of(config.weaponMaterial());
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        meta.setItemModel(modelKey(config.stormModel()));
+        meta.setDisplayName(messages.color("§b§lSTORM HAMMER"));
+        meta.setLore(List.of(
+                messages.color("§7A temporary storm presentation"),
+                messages.color("§8Requires the matching resource pack")));
+        item.setItemMeta(meta);
+        return item;
+    }
+
     public boolean isHammer(ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return false;
@@ -128,7 +144,7 @@ public final class WeaponService {
         if (admin) {
             meta.setDisplayName(messages.color("§4§lOP §c§lUNIVERSAL HAMMER"));
             meta.setLore(List.of(
-                    messages.color("§4§lADMIN MODE §7— all ten abilities unlocked"),
+                    messages.color("§4§lADMIN MODE §7— all eleven abilities unlocked"),
                     messages.color("§5§lINSANE EDITION §7— operator presentation"),
                     messages.color("§8Right-click: use selected ability"),
                     messages.color("§8Sneak + right-click: open menu"),

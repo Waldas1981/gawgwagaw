@@ -58,6 +58,7 @@ public final class AbilityManager {
         register(AbilityId.DIMENSIONAL_RIFT, new DimensionalRift());
         register(AbilityId.OVERCHARGE, new Overcharge(overcharge));
         register(AbilityId.WORLD_BREAKER, new Worldbreaker());
+        register(AbilityId.STORM, new Storm());
     }
 
     public boolean activate(Player player) {

@@ -29,6 +29,9 @@ permissions:
   universalhammer.ability.thunderfall:
     description: Allows Thunderfall.
     default: true
+  universalhammer.ability.storm:
+    description: Allows Storm Hammer.
+    default: true
   universalhammer.ability.earthbreaker:
     description: Allows Earthbreaker.
     default: true

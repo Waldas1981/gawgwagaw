@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Paper-only `storm` ability and temporary `storm_hammer` ItemDisplay presentation; no Fabric mod or client bridge was restored.
+- Converted `minecraft-hammer-ability-storm.glb` into 482 bounded cuboids with 385 oriented elements and 150 curve segments, plus 13 extracted material textures and a reproducible converter/test suite.
 - Embedded `UniversalHammer-resource-pack.zip` in the plugin JAR and added safe runtime export/extraction to the plugin data folder.
 - Added nested-JAR validation, extraction regression tests, and Paper smoke checks for the embedded pack.
 - Added distinct layered visuals to all ten abilities with bounded shockwave, spiral, and radial-crack particle primitives.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import struct
 from pathlib import Path
 from zipfile import ZipFile
@@ -66,12 +67,30 @@ def validate_model(path: Path, models: dict[Path, dict], source: Path) -> int:
         lower, upper = element.get("from"), element.get("to")
         if not isinstance(lower, list) or not isinstance(upper, list) or len(lower) != 3 or len(upper) != 3:
             raise ValueError(f"Invalid cuboid bounds in {path}")
-        if any(not isinstance(value, (int, float)) for value in lower + upper):
-            raise ValueError(f"Non-numeric cuboid bounds in {path}")
+        if any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in lower + upper):
+            raise ValueError(f"Non-numeric or non-finite cuboid bounds in {path}")
         if any(lower[axis] > upper[axis] for axis in range(3)):
             raise ValueError(f"Reversed cuboid bounds in {path}")
         if any(value < -16 or value > 32 for value in lower + upper):
             raise ValueError(f"Cuboid outside Minecraft's supported bounds in {path}: {lower}, {upper}")
+        rotation = element.get("rotation")
+        if rotation is not None:
+            if not isinstance(rotation, dict):
+                raise ValueError(f"Element rotation must be an object in {path}")
+            origin = rotation.get("origin")
+            if (not isinstance(origin, list) or len(origin) != 3
+                    or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in origin)):
+                raise ValueError(f"Invalid rotation origin in {path}")
+            if any(axis in rotation for axis in "xyz"):
+                if any(not isinstance(rotation[axis], (int, float)) or not math.isfinite(rotation[axis])
+                       for axis in "xyz" if axis in rotation):
+                    raise ValueError(f"Invalid multi-axis rotation in {path}")
+            elif "axis" in rotation or "angle" in rotation:
+                if rotation.get("axis") not in ("x", "y", "z") or not isinstance(rotation.get("angle"), (int, float)) \
+                        or not math.isfinite(rotation["angle"]):
+                    raise ValueError(f"Invalid legacy rotation in {path}")
+            else:
+                raise ValueError(f"Rotation has no supported angle fields in {path}")
         faces = element.get("faces", {})
         if not isinstance(faces, dict):
             raise ValueError(f"faces must be an object in {path}")

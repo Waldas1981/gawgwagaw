@@ -18,7 +18,7 @@ The converter produces vanilla Java cuboids rather than claiming to execute the 
 - `assets/universalhammer/textures/item/universal_hammer_overcharged.png` (a deterministic violet/blue grade with alpha preserved);
 - `assets/universalhammer/textures/item/universal_hammer_admin.png` (a deterministic crimson/violet/gold grade with alpha preserved).
 
-The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged and operator/Admin models inherit the normal geometry and override the texture variables; they are not second animations or skinned models. The complete pack contains three item definitions, three models, three PNG atlases, and `pack.mcmeta` (10 files).
+The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged and operator/Admin models inherit the normal geometry and override the texture variables; they are not second animations or skinned models. The hammer conversion contributes three item definitions, three models, three PNG atlases, and shares `pack.mcmeta`; the storm conversion adds its own item definition, model, and 13 textures.
 
 ## Reproduce the conversion
 
@@ -38,30 +38,48 @@ The converter reads the GLB chunks directly, extracts the embedded PNG, and vali
 
 The input must be a flat scene with identity node transforms and one shared embedded base-color atlas. Unsupported node hierarchies, non-box geometry, animations, skins, missing textures, and inconsistent UV mappings fail with an error instead of being silently approximated. Generated files are checked by CI with `git diff --exit-code` after regeneration.
 
+## Storm GLB conversion
+
+`minecraft-hammer-ability-storm.glb` is a separate static source with 16 meshes, 13 materials, 34 embedded PNG images, and 18,388 triangles. The storm converter does not treat it as the original axis-aligned hammer atlas. It welds coincident positions within each primitive, finds 347 connected components, preserves oriented source boxes, and segments swept/curved components into adjacent oriented pieces.
+
+The resulting `assets/universalhammer/models/item/storm_hammer.json` contains 482 bounded cuboids: 322 source-box approximations, 150 curve segments, and 10 cylinder approximations. Of these, 385 use Minecraft's multi-axis `x`/`y`/`z` element rotation and 97 are axis-aligned. The 13 base-color textures are written as `storm_material_1.png` through `storm_material_13.png`; `assets/universalhammer/items/storm_hammer.json` binds the model to the temporary storm display item. This is a bounded visual approximation, not execution of the original GLB triangles.
+
+Regenerate both supplied conversions with:
+
+```bash
+python3 scripts/convert_hammer_glb.py
+python3 scripts/convert_storm_glb.py
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+```
+
+The storm tests check source counts, ribbon-station segmentation, deterministic output, target rotation fields, oriented cuboid corners, item/texture output, and rejection of animated or skinned input. CI regenerates both models and fails if the resource-pack source changes.
+
 ## What vanilla models cannot reproduce
 
-- glTF skeletons, skins, morph targets, animation curves, and arbitrary mesh topology have no automatic vanilla item-model equivalent. This conversion is intentionally static; the GLB contains no clips to preserve.
-- PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color atlas is retained; the Overcharged and Admin color grades are approximations, not a glTF PBR renderer.
-- Arbitrary triangles, non-axis-aligned cuboids, and free multi-axis element rotations are not accepted by this converter. Bake or simplify such geometry in a modeling tool first.
+- glTF skeletons, skins, morph targets, animation curves, and arbitrary mesh topology have no automatic vanilla item-model equivalent. Both conversions are intentionally static; the supplied GLBs contain no clips to preserve.
+- PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color textures are retained; the Overcharged and Admin color grades are approximations, not a glTF PBR renderer.
+- The original hammer converter intentionally rejects non-box geometry. The storm converter approximates arbitrary triangles with bounded oriented/segmented cuboids; it does not preserve arbitrary triangle topology exactly.
+- The storm model uses multi-axis rotations introduced in Minecraft 1.21.11 and targets Minecraft 26.3. Older clients are not a supported target for that model.
 - Display transforms are starting points. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check.
 - The plugin's `AnimationService` and particles are separate systems. They do not play GLB animation clips.
 
 ## Validation and release limits
 
-The automated pipeline checks geometry/UV conversion, Python regression tests, JSON parsing, local texture/model references, model bounds, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
+The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, Python regression tests, JSON parsing, local texture/model references, model bounds and rotation fields, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
 
 These checks do **not** prove real-client rendering, missing-texture behavior in every atlas context, hand alignment, ability hits, GUI interaction, multiplayer synchronization, or performance. Those remain explicit integration checks in `docs/TESTING.md`.
 
 - [x] Supplied GLB inspected and source preserved.
 - [x] Cuboid geometry, winding, normals, and UV orientation checked by the converter.
 - [x] Generated JSON and texture references checked by the standard-library validator.
-- [ ] Real Minecraft client loads the pack with no missing textures or model errors.
+- [ ] Real Minecraft 26.3 client loads the pack with no missing textures or model errors.
+- [ ] The storm model's oriented and curved segments are visually checked in a real client; automated previews are not client certification.
 - [ ] First-/third-person and GUI transforms checked in game.
 - [ ] Static model and plugin-driven animation timing checked with multiple players.
 - [ ] Asset redistribution permission and attribution confirmed for the project.
 
 ## Provenance
 
-The source is the `hammer.glb` supplied with the project request. No separate license or attribution metadata was supplied with the file; retain this provenance note and confirm redistribution permission before publishing the asset outside this project.
+The sources are the `hammer.glb` and `minecraft-hammer-ability-storm.glb` supplied with the project requests. No separate license or attribution metadata was supplied with the files; retain this provenance note and confirm redistribution permission before publishing the assets outside this project.
 
 References used for format decisions: [glTF 2.0 specification](https://kcoley.github.io/glTF/specification/2.0/), [Minecraft model documentation](https://minecraft.wiki/w/Model), and [Minecraft texture metadata](https://minecraft.wiki/w/Resource_pack).

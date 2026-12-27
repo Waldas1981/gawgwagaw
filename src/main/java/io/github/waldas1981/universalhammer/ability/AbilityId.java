@@ -13,7 +13,8 @@ public enum AbilityId {
     CYCLONE_SMASH("Cyclone Smash", "Spins a circular energy attack around the wielder.", 15.0, 6.0, 4.0, 7, 28),
     DIMENSIONAL_RIFT("Dimensional Rift", "Opens a temporary rift that redirects nearby targets.", 20.0, 8.0, 4.0, 8, 30),
     OVERCHARGE("Overcharge", "Temporarily empowers the hammer's model, sound and attacks.", 35.0, 0.0, 0.0, 9, 20),
-    WORLD_BREAKER("Worldbreaker", "The ultimate charged strike with a dramatic final impact.", 60.0, 20.0, 7.0, 10, 50);
+    WORLD_BREAKER("Worldbreaker", "The ultimate charged strike with a dramatic final impact.", 60.0, 20.0, 7.0, 10, 50),
+    STORM("Storm Hammer", "Summons the segmented storm model and a non-destructive lightning impact.", 16.0, 10.0, 4.5, 9, 28);
 
     private final String displayName;
     private final String description;
@@ -88,6 +89,9 @@ public enum AbilityId {
         // Worldbreaker is the public name; WORLD_BREAKER is the Java enum name.
         if ("worldbreaker".equals(normalized) || "world_breaker".equals(normalized)) {
             return WORLD_BREAKER;
+        }
+        if ("storm_hammer".equals(normalized) || "stormhammer".equals(normalized)) {
+            return STORM;
         }
         return null;
     }

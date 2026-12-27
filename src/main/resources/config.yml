@@ -11,6 +11,8 @@ weapon:
   overcharged-model: universal_hammer_overcharged
   # Operators use this appearance on the same persistent hammer item.
   admin-model: universal_hammer_admin
+  # Temporary ItemDisplay used by the storm ability; the persistent hammer is unchanged.
+  storm-model: storm_hammer
   unbreakable: true
 
 abilities:
@@ -35,6 +37,13 @@ abilities:
     radius: 3.0
     unlock-level: 3
     duration-ticks: 24
+  storm:
+    enabled: true
+    cooldown: 16.0
+    damage: 10.0
+    radius: 4.5
+    unlock-level: 9
+    duration-ticks: 28
   earthbreaker:
     enabled: true
     cooldown: 14.0

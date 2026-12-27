@@ -28,7 +28,9 @@ public final class AnimationService {
     private final ParticleService particles;
     private final TaskRegistry tasks;
     private final Map<UUID, ItemDisplay> displays = new HashMap<>();
+    private final Map<UUID, ItemDisplay> stormDisplays = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> animationTasks = new HashMap<>();
+    private final Map<UUID, TaskRegistry.Scheduled> stormTasks = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> idleTasks = new HashMap<>();
 
     public AnimationService(JavaPlugin plugin, HammerConfig config, WeaponService weapons,
@@ -54,6 +56,59 @@ public final class AnimationService {
 
     public void playImpact(Player player) {
         play(player, weapons.createHammer(player), AnimationKind.IMPACT, 8);
+    }
+
+    /**
+     * Shows the storm item model at a fixed target for a bounded sequence.
+     * This display is separate from the normal swing/charge display so starting
+     * a storm does not leave an untracked entity or cancel unrelated visuals.
+     */
+    public void playStorm(Player player, Location location, int durationTicks) {
+        if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        if (!stormDisplays.containsKey(id)
+                && displays.size() + stormDisplays.size() >= config.maxAnimationEntities()) {
+            return;
+        }
+        cancelStorm(player);
+        Location initial = location.clone();
+        if (initial.getWorld() == null) {
+            return;
+        }
+        ItemDisplay display = initial.getWorld().spawn(initial, ItemDisplay.class, entity -> {
+            entity.setItemStack(weapons.createStormHammer(player));
+            entity.setPersistent(false);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            entity.setSilent(true);
+            entity.setInterpolationDelay(0);
+            entity.setInterpolationDuration(2);
+            entity.setTransformationMatrix(stormTransformation(0.0));
+        });
+        stormDisplays.put(id, display);
+        int[] tick = {0};
+        int duration = Math.max(4, durationTicks);
+        TaskRegistry.Scheduled[] reference = new TaskRegistry.Scheduled[1];
+        reference[0] = tasks.timer(id, () -> {
+            if (!player.isOnline() || !display.isValid() || !initial.getWorld().equals(player.getWorld())) {
+                finishStorm(id, display, reference[0]);
+                return;
+            }
+            tick[0] += 2;
+            double progress = Math.min(1.0, (double) tick[0] / duration);
+            display.teleport(initial.clone().add(0, Math.sin(progress * Math.PI) * 0.15, 0));
+            display.setTransformationMatrix(stormTransformation(progress));
+            if (progress >= 1.0) {
+                finishStorm(id, display, reference[0]);
+            }
+        }, 1, 2);
+        if (reference[0] == null) {
+            finishStorm(id, display, null);
+        } else {
+            stormTasks.put(id, reference[0]);
+        }
     }
 
     private void play(Player player, ItemStack item, AnimationKind kind, int durationTicks) {
@@ -142,6 +197,19 @@ public final class AnimationService {
         if (display != null) {
             display.remove();
         }
+        cancelStorm(player);
+    }
+
+    private void cancelStorm(Player player) {
+        UUID id = player.getUniqueId();
+        TaskRegistry.Scheduled task = stormTasks.remove(id);
+        if (task != null) {
+            task.cancel();
+        }
+        ItemDisplay display = stormDisplays.remove(id);
+        if (display != null) {
+            display.remove();
+        }
     }
 
     public void unload(Player player) {
@@ -160,13 +228,25 @@ public final class AnimationService {
                 display.remove();
             }
         }
+        for (TaskRegistry.Scheduled task : new ArrayList<>(stormTasks.values())) {
+            if (task != null) {
+                task.cancel();
+            }
+        }
+        for (ItemDisplay display : stormDisplays.values()) {
+            if (display != null) {
+                display.remove();
+            }
+        }
         for (TaskRegistry.Scheduled task : new ArrayList<>(idleTasks.values())) {
             if (task != null) {
                 task.cancel();
             }
         }
         displays.clear();
+        stormDisplays.clear();
         animationTasks.clear();
+        stormTasks.clear();
         idleTasks.clear();
     }
 
@@ -177,6 +257,25 @@ public final class AnimationService {
         animationTasks.remove(id);
         displays.remove(id);
         display.remove();
+    }
+
+    private void finishStorm(UUID id, ItemDisplay display, TaskRegistry.Scheduled task) {
+        if (task != null) {
+            task.cancel();
+        }
+        if (stormDisplays.get(id) != display) {
+            return;
+        }
+        stormDisplays.remove(id);
+        stormTasks.remove(id);
+        display.remove();
+    }
+
+    private Matrix4f stormTransformation(double progress) {
+        float angle = (float) (progress * Math.PI * 4.0);
+        float tilt = (float) (Math.sin(progress * Math.PI) * 0.25);
+        float scale = (float) (1.0 + Math.sin(progress * Math.PI) * 0.2);
+        return new Matrix4f().rotateY(angle).rotateX(tilt).scale(scale);
     }
 
     private Location animationLocation(Player player) {
