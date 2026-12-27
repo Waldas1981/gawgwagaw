@@ -2,6 +2,7 @@ package io.github.waldas1981.universalhammer.animation;
 
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.core.TaskRegistry;
+import io.github.waldas1981.universalhammer.overcharge.OverchargeService;
 import io.github.waldas1981.universalhammer.weapon.WeaponService;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -27,17 +28,22 @@ public final class AnimationService {
     private final WeaponService weapons;
     private final ParticleService particles;
     private final TaskRegistry tasks;
+    private final OverchargeService overcharge;
+    private final ClientVisualService clientVisuals;
     private final Map<UUID, ItemDisplay> displays = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> animationTasks = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> idleTasks = new HashMap<>();
 
     public AnimationService(JavaPlugin plugin, HammerConfig config, WeaponService weapons,
-                            ParticleService particles, TaskRegistry tasks) {
+                            ParticleService particles, TaskRegistry tasks, OverchargeService overcharge,
+                            ClientVisualService clientVisuals) {
         this.plugin = plugin;
         this.config = config;
         this.weapons = weapons;
         this.particles = particles;
         this.tasks = tasks;
+        this.overcharge = overcharge;
+        this.clientVisuals = clientVisuals;
     }
 
     public void playSwing(Player player) {
@@ -57,6 +63,13 @@ public final class AnimationService {
     }
 
     private void play(Player player, ItemStack item, AnimationKind kind, int durationTicks) {
+        int eventType = switch (kind) {
+            case SWING -> ClientVisualService.EVENT_SWING;
+            case EQUIP -> ClientVisualService.EVENT_EQUIP;
+            case CHARGE -> ClientVisualService.EVENT_CHARGE;
+            case IMPACT -> ClientVisualService.EVENT_IMPACT;
+        };
+        clientVisuals.sendAnimation(player, eventType, durationTicks, overcharge.isActive(player));
         if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()) {
             return;
         }

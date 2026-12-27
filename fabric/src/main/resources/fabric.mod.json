@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "universalhammer",
+  "version": "${version}",
+  "name": "Universal Hammer Client Models",
+  "description": "Client-side GLB-derived hammer models and ability visuals for the Universal Hammer Paper plugin.",
+  "authors": [
+    "Waldas1981"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.waldas1981.universalhammer.fabric.UniversalHammerMod"
+    ],
+    "client": [
+      "io.github.waldas1981.universalhammer.fabric.client.UniversalHammerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

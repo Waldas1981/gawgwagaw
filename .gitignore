@@ -1,7 +1,10 @@
-# Java / Maven
+# Java / Maven / Gradle
 target/
+fabric/build/
+fabric/.gradle/
 *.class
 *.jar
+!fabric/gradle/wrapper/gradle-wrapper.jar
 *.log
 
 # IDE

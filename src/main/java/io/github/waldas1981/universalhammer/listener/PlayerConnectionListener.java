@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer.listener;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.ClientVisualService;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
 import io.github.waldas1981.universalhammer.overcharge.OverchargeService;
@@ -23,10 +24,11 @@ public final class PlayerConnectionListener implements Listener {
     private final OverchargeService overcharge;
     private final WeaponService weapons;
     private final ResourcePackService resourcePacks;
+    private final ClientVisualService clientVisuals;
 
     public PlayerConnectionListener(CooldownService cooldowns, ProgressionService progression, AbilityManager abilities,
                                     AnimationService animations, OverchargeService overcharge, WeaponService weapons,
-                                    ResourcePackService resourcePacks) {
+                                    ResourcePackService resourcePacks, ClientVisualService clientVisuals) {
         this.cooldowns = cooldowns;
         this.progression = progression;
         this.abilities = abilities;
@@ -34,6 +36,7 @@ public final class PlayerConnectionListener implements Listener {
         this.overcharge = overcharge;
         this.weapons = weapons;
         this.resourcePacks = resourcePacks;
+        this.clientVisuals = clientVisuals;
     }
 
     @EventHandler
@@ -46,11 +49,13 @@ public final class PlayerConnectionListener implements Listener {
             animations.startIdle(player);
         }
         resourcePacks.send(player);
+        clientVisuals.syncLater(player);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+        clientVisuals.remove(player);
         abilities.unload(player);
         animations.unload(player);
         overcharge.unload(player);
@@ -66,5 +71,6 @@ public final class PlayerConnectionListener implements Listener {
         // Ability task ownership is shared; clear the temporary buff as well so
         // its expiry task cannot be left behind after a world transition.
         overcharge.clear(event.getPlayer());
+        clientVisuals.sendState(event.getPlayer(), false);
     }
 }

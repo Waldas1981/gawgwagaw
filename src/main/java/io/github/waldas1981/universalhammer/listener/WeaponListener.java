@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer.listener;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.ClientVisualService;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.overcharge.OverchargeService;
@@ -26,17 +27,19 @@ public final class WeaponListener implements Listener {
     private final AnimationService animations;
     private final OverchargeService overcharge;
     private final ProgressionService progression;
+    private final ClientVisualService clientVisuals;
     private final HammerMenuOpener menuOpener;
 
     public WeaponListener(HammerConfig config, WeaponService weapons, AbilityManager abilities,
                           AnimationService animations, OverchargeService overcharge, ProgressionService progression,
-                          HammerMenuOpener menuOpener) {
+                          ClientVisualService clientVisuals, HammerMenuOpener menuOpener) {
         this.config = config;
         this.weapons = weapons;
         this.abilities = abilities;
         this.animations = animations;
         this.overcharge = overcharge;
         this.progression = progression;
+        this.clientVisuals = clientVisuals;
         this.menuOpener = menuOpener;
     }
 
@@ -96,9 +99,11 @@ public final class WeaponListener implements Listener {
             weapons.refreshAppearance(event.getPlayer(), overcharge.isActive(event.getPlayer()));
             animations.playEquip(event.getPlayer());
             animations.startIdle(event.getPlayer());
+            clientVisuals.sendState(event.getPlayer(), overcharge.isActive(event.getPlayer()));
         } else {
             animations.stopIdle(event.getPlayer());
             animations.cancel(event.getPlayer());
+            clientVisuals.remove(event.getPlayer());
         }
     }
 
