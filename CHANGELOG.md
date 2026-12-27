@@ -8,6 +8,7 @@
 - Added nested-JAR validation, extraction regression tests, and Paper smoke checks for the embedded pack.
 - Added distinct layered visuals to all ten abilities with bounded shockwave, spiral, and radial-crack particle primitives.
 - Added operator mode: OPs unlock every enabled ability and receive a separate OP/insane model, name, lore, and idle aura on the same hammer.
+- Sized normal/Overcharged, 1.5× OP/insane, and storm display transforms and temporary ItemDisplay animations, with regression tests and bounded display-scale validation.
 - Added a reproducible third resource-pack model/texture variant and documented manual client installation plus optional HTTPS delivery.
 
 ## 0.1.0 — initial development snapshot

@@ -161,6 +161,21 @@ public final class HammerConfig {
         return integer("animations.idle-particle-interval-ticks", 40, 20, 400);
     }
 
+    /** Global multiplier for ordinary temporary display-entity animations. */
+    public double displayScale() {
+        return number("animations.display-scale", 1.25, 0.25, 4.0);
+    }
+
+    /** Additional multiplier for the OP/insane presentation. */
+    public double adminDisplayScale() {
+        return number("animations.admin-display-scale", 1.5, 0.25, 4.0);
+    }
+
+    /** Independent multiplier for the large storm model display. */
+    public double stormDisplayScale() {
+        return number("animations.storm-display-scale", 1.25, 0.25, 4.0);
+    }
+
     public boolean resourcePackEnabled() {
         return bool("resource-pack.enabled", true);
     }

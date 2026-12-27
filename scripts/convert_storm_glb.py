@@ -551,13 +551,13 @@ def build_model(document: dict, binary: bytes) -> tuple[dict, dict]:
         },
         "elements": elements,
         "display": {
-            "gui": {"rotation": [30, 225, 0], "scale": [0.7, 0.7, 0.7]},
-            "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.45, 0.45, 0.45]},
-            "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.45, 0.45, 0.45]},
-            "thirdperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]},
-            "thirdperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.4, 0.4, 0.4]},
-            "ground": {"scale": [0.5, 0.5, 0.5]},
-            "fixed": {"scale": [0.6, 0.6, 0.6]},
+            "gui": {"rotation": [30, 225, 0], "scale": [1.25, 1.25, 1.25]},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.9, 0.9, 0.9]},
+            "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.9, 0.9, 0.9]},
+            "thirdperson_righthand": {"rotation": [0, 45, 0], "scale": [0.8, 0.8, 0.8]},
+            "thirdperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.8, 0.8, 0.8]},
+            "ground": {"scale": [1.0, 1.0, 1.0]},
+            "fixed": {"scale": [1.0, 1.0, 1.0]},
         },
     }
     report = {

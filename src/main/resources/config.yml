@@ -118,6 +118,10 @@ animations:
   swing-duration-ticks: 10
   charge-duration-ticks: 20
   idle-particle-interval-ticks: 40
+  # Temporary ItemDisplay world scales (resource-pack display transforms are baked separately).
+  display-scale: 1.25
+  admin-display-scale: 1.5
+  storm-display-scale: 1.25
 
 resource-pack:
   enabled: true

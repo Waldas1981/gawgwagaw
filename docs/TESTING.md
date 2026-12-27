@@ -15,7 +15,7 @@ Run with `mvn clean verify`. A passing unit suite is not evidence of real server
 
 ## Current CI coverage
 
-The `verify` job regenerates the hammer and storm models from their GLBs, runs twelve server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite (including bounded resource-pack extraction tests), builds and validates the standalone resource-pack ZIP, and verifies that the same ZIP is embedded in the plugin JAR. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks both startup errors and the exported ZIP/extracted files. A successful smoke job verifies **initialization, reload, and embedded-pack export only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance. A separate `release` job runs only on manual workflow dispatch, after both jobs pass, and refuses to overwrite an existing release.
+The `verify` job regenerates the hammer and storm models from their GLBs, runs sixteen server-independent Python conversion/validation tests (including normal/Overcharged/OP/storm display sizing), checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite (including bounded resource-pack extraction tests), builds and validates the standalone resource-pack ZIP, and verifies that the same ZIP is embedded in the plugin JAR. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks both startup errors and the exported ZIP/extracted files. A successful smoke job verifies **initialization, reload, and embedded-pack export only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance. A separate `release` job runs only on manual workflow dispatch, after both jobs pass, and refuses to overwrite an existing release.
 
 ## Required Paper 26.3 integration checks
 
@@ -34,7 +34,8 @@ These are designed checks, not claims of completed results:
 - [ ] Cooldowns, XP, essence, tier, and selected ability survive a restart.
 - [ ] GUI clicks cannot affect another player's inventory or select locked abilities.
 - [ ] Resource pack loads with no missing model/texture errors in a real client.
-- [ ] The storm model's angled/curved segments render in first person, third person, GUI, and as a temporary ItemDisplay; no solid-slab fallback appears.
+- [ ] Normal, Overcharged, and OP/insane models render at the intended sizes in first person, third person, GUI, ground, and item frames without clipping.
+- [ ] The storm model's angled/curved segments render at the intended size in first person, third person, GUI, and as a temporary ItemDisplay; no solid-slab fallback appears.
 - [ ] Overcharge model and damage modifier expire and restore correctly.
 - [ ] No terrain changes occur with the default configuration.
 - [ ] A short multiplayer run checks tick time, entity count, task count, and memory.

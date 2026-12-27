@@ -73,6 +73,7 @@ public final class AnimationService {
             return;
         }
         cancelStorm(player);
+        double scale = config.stormDisplayScale() * opScale(player);
         Location initial = location.clone();
         if (initial.getWorld() == null) {
             return;
@@ -85,7 +86,7 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(2);
-            entity.setTransformationMatrix(stormTransformation(0.0));
+            entity.setTransformationMatrix(stormTransformation(0.0, scale));
         });
         stormDisplays.put(id, display);
         int[] tick = {0};
@@ -99,7 +100,7 @@ public final class AnimationService {
             tick[0] += 2;
             double progress = Math.min(1.0, (double) tick[0] / duration);
             display.teleport(initial.clone().add(0, Math.sin(progress * Math.PI) * 0.15, 0));
-            display.setTransformationMatrix(stormTransformation(progress));
+            display.setTransformationMatrix(stormTransformation(progress, scale));
             if (progress >= 1.0) {
                 finishStorm(id, display, reference[0]);
             }
@@ -120,6 +121,7 @@ public final class AnimationService {
             return;
         }
         cancel(player);
+        double scale = config.displayScale() * opScale(player);
         Location initial = animationLocation(player);
         if (initial.getWorld() == null) {
             return;
@@ -132,7 +134,7 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(2);
-            entity.setTransformationMatrix(transformation(0.0, 0.75, kind));
+            entity.setTransformationMatrix(transformation(0.0, 0.75 * scale, kind));
         });
         displays.put(id, display);
         int[] tick = {0};
@@ -145,7 +147,8 @@ public final class AnimationService {
             tick[0] += 2;
             double progress = Math.min(1.0, (double) tick[0] / durationTicks);
             display.teleport(animationLocation(player));
-            display.setTransformationMatrix(transformation(progress, 0.75 + 0.25 * Math.sin(progress * Math.PI), kind));
+            double pulse = 0.75 + 0.25 * Math.sin(progress * Math.PI);
+            display.setTransformationMatrix(transformation(progress, pulse * scale, kind));
             if (progress >= 1.0) {
                 finish(id, display, reference[0]);
             }
@@ -271,11 +274,15 @@ public final class AnimationService {
         display.remove();
     }
 
-    private Matrix4f stormTransformation(double progress) {
+    private Matrix4f stormTransformation(double progress, double scale) {
         float angle = (float) (progress * Math.PI * 4.0);
         float tilt = (float) (Math.sin(progress * Math.PI) * 0.25);
-        float scale = (float) (1.0 + Math.sin(progress * Math.PI) * 0.2);
-        return new Matrix4f().rotateY(angle).rotateX(tilt).scale(scale);
+        float finalScale = (float) ((1.0 + Math.sin(progress * Math.PI) * 0.2) * scale);
+        return new Matrix4f().rotateY(angle).rotateX(tilt).scale(finalScale);
+    }
+
+    private double opScale(Player player) {
+        return player.isOp() ? config.adminDisplayScale() : 1.0;
     }
 
     private Location animationLocation(Player player) {

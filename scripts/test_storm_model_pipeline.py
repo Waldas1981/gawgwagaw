@@ -98,6 +98,22 @@ class StormConversionTest(unittest.TestCase):
                              for axis in range(3))
             self.assertLess(math.dist(actual, expected), 1.0e-8)
 
+    def test_storm_display_sizing_is_explicit_and_bounded(self) -> None:
+        expected = {
+            "gui": 1.25,
+            "firstperson_righthand": 0.9,
+            "firstperson_lefthand": 0.9,
+            "thirdperson_righthand": 0.8,
+            "thirdperson_lefthand": 0.8,
+            "ground": 1.0,
+            "fixed": 1.0,
+        }
+        self.assertEqual(set(expected), set(self.model["display"]))
+        for context, scale in expected.items():
+            self.assertEqual([scale, scale, scale], self.model["display"][context]["scale"])
+            self.assertTrue(all(0 < value <= 4 for value in self.model["display"][context]["scale"]))
+        self.assertEqual(482, len(self.model["elements"]), "Display sizing must not simplify the storm mesh")
+
     def test_output_contains_item_definition_and_material_textures(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

@@ -36,6 +36,33 @@ class HammerConversionTest(unittest.TestCase):
         self.assertEqual("universalhammer:item/universal_hammer", admin["parent"])
         self.assertEqual("universalhammer:item/universal_hammer_admin", admin["textures"]["material_1"])
 
+    def test_display_sizing_distinguishes_normal_overcharged_and_op(self) -> None:
+        normal, overcharged, _ = converter.make_models(self.boxes, self.document)
+        original_display = copy.deepcopy(normal["display"])
+        admin = converter.make_admin_model(normal)
+        expected = {
+            "gui": 1.0,
+            "firstperson_righthand": 0.75,
+            "firstperson_lefthand": 0.75,
+            "thirdperson_righthand": 0.65,
+            "thirdperson_lefthand": 0.65,
+            "ground": 0.75,
+            "fixed": 0.8,
+        }
+        self.assertEqual(set(expected), set(normal["display"]))
+        self.assertEqual("universalhammer:item/universal_hammer", overcharged["parent"])
+        self.assertNotIn("display", overcharged, "Overcharged should inherit the normal display sizing")
+        self.assertEqual(original_display, normal["display"], "OP generation must not mutate its parent")
+        self.assertNotIn("elements", admin, "OP should continue to inherit the normal geometry")
+        for context, scale in expected.items():
+            base = normal["display"][context]["scale"]
+            self.assertEqual([scale, scale, scale], base)
+            op_scale = admin["display"][context]["scale"]
+            self.assertEqual([round(scale * converter.ADMIN_DISPLAY_SCALE, 6)] * 3, op_scale)
+            self.assertTrue(all(0 < value <= 4 for value in op_scale))
+            self.assertEqual(normal["display"][context].get("rotation"),
+                             admin["display"][context].get("rotation"))
+
     def test_mirrored_uv_is_rejected(self) -> None:
         points = [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
         uvs = [(0.1, 0.4), (0.3, 0.4), (0.3, 0.2), (0.1, 0.2)]

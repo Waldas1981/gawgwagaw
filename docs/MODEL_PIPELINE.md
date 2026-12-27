@@ -18,7 +18,17 @@ The converter produces vanilla Java cuboids rather than claiming to execute the 
 - `assets/universalhammer/textures/item/universal_hammer_overcharged.png` (a deterministic violet/blue grade with alpha preserved);
 - `assets/universalhammer/textures/item/universal_hammer_admin.png` (a deterministic crimson/violet/gold grade with alpha preserved).
 
-The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged and operator/Admin models inherit the normal geometry and override the texture variables; they are not second animations or skinned models. The hammer conversion contributes three item definitions, three models, three PNG atlases, and shares `pack.mcmeta`; the storm conversion adds its own item definition, model, and 13 textures.
+The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. Overcharged and operator/Admin inherit the normal geometry and override the texture variables; they are not second animations or skinned models.
+
+Display sizing is separate from the 16-unit source geometry. The generated uniform scale vectors are:
+
+| Presentation | GUI | First person | Third person | Ground | Fixed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal / Overcharged (inherited) | 1.0 | 0.75 | 0.65 | 0.75 | 0.8 |
+| OP/insane (1.5× normal) | 1.5 | 1.125 | 0.975 | 1.125 | 1.2 |
+| Storm | 1.25 | 0.9 | 0.8 | 1.0 | 1.0 |
+
+The OP model writes a complete scaled `display` object so Minecraft does not reset omitted rotation/translation fields. Overcharged continues to inherit the normal display object. These are baked model transforms for inventory, hands, ground, and item frames. Temporary `ItemDisplay` animations instead use entity transformation matrices: the defaults are `animations.display-scale: 1.25`, `animations.admin-display-scale: 1.5` for operators, and `animations.storm-display-scale: 1.25`. The existing animation pulse is applied on top of those entity scales; the baked transforms are not applied a second time by the default `ItemDisplay` transform of `none`. The hammer conversion contributes three item definitions, three models, three PNG atlases, and shares `pack.mcmeta`; the storm conversion adds its own item definition, model, and 13 textures.
 
 ## Reproduce the conversion
 
@@ -60,12 +70,12 @@ The storm tests check source counts, ribbon-station segmentation, deterministic 
 - PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color textures are retained; the Overcharged and Admin color grades are approximations, not a glTF PBR renderer.
 - The original hammer converter intentionally rejects non-box geometry. The storm converter approximates arbitrary triangles with bounded oriented/segmented cuboids; it does not preserve arbitrary triangle topology exactly.
 - The storm model uses multi-axis rotations introduced in Minecraft 1.21.11 and targets Minecraft 26.3. Older clients are not a supported target for that model.
-- Display transforms are starting points. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check.
+- Display transforms are sized starting points, not a substitute for visual tuning. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check, including whether the enlarged OP icon clips.
 - The plugin's `AnimationService` and particles are separate systems. They do not play GLB animation clips.
 
 ## Validation and release limits
 
-The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, Python regression tests, JSON parsing, local texture/model references, model bounds and rotation fields, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
+The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, normal/Overcharged/OP/storm display-scale regressions, Python regression tests, JSON parsing, local texture/model references, model bounds, display-scale bounds and rotation fields, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
 
 These checks do **not** prove real-client rendering, missing-texture behavior in every atlas context, hand alignment, ability hits, GUI interaction, multiplayer synchronization, or performance. Those remain explicit integration checks in `docs/TESTING.md`.
 

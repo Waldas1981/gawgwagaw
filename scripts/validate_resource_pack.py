@@ -56,8 +56,29 @@ def merged_textures(model: dict, models: dict[Path, dict], path: Path, seen: set
     return inherited
 
 
+def validate_display(model: dict, path: Path) -> None:
+    """Check the per-context transforms used to size item models."""
+    display = model.get("display", {})
+    if not isinstance(display, dict):
+        raise ValueError(f"display must be an object in {path}")
+    for context, transform in display.items():
+        if not isinstance(transform, dict):
+            raise ValueError(f"Display transform {context!r} must be an object in {path}")
+        scale = transform.get("scale")
+        if scale is None:
+            continue
+        if (not isinstance(scale, list) or len(scale) != 3
+                or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in scale)):
+            raise ValueError(f"Display scale for {context!r} must contain three finite numbers in {path}")
+        # Vanilla clamps larger display scales to 4; reject values that would
+        # silently produce a different size than the generated asset intends.
+        if any(value < -4 or value > 4 for value in scale):
+            raise ValueError(f"Display scale for {context!r} is outside the vanilla -4..4 range in {path}")
+
+
 def validate_model(path: Path, models: dict[Path, dict], source: Path) -> int:
     model = models[path]
+    validate_display(model, path)
     textures = merged_textures(model, models, path)
     elements = model.get("elements", [])
     if not isinstance(elements, list):

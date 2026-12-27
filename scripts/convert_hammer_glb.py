@@ -225,6 +225,20 @@ def clean_number(value: float) -> float:
     return 0.0 if abs(value) < 0.0000005 else value
 
 
+ADMIN_DISPLAY_SCALE = 1.5
+
+
+def scaled_display(display: dict, factor: float) -> dict:
+    """Scale only display transforms; geometry and textures stay unchanged."""
+    result = {}
+    for name, transform in display.items():
+        copied = dict(transform)
+        if "scale" in copied:
+            copied["scale"] = [clean_number(float(value) * factor) for value in copied["scale"]]
+        result[name] = copied
+    return result
+
+
 def make_models(boxes: list[dict], document: dict) -> tuple[dict, dict, dict]:
     minimum = [min(box["minimum"][axis] for box in boxes) for axis in range(3)]
     maximum = [max(box["maximum"][axis] for box in boxes) for axis in range(3)]
@@ -262,14 +276,16 @@ def make_models(boxes: list[dict], document: dict) -> tuple[dict, dict, dict]:
     texture_name = "universalhammer:item/universal_hammer"
     textures = {"particle": texture_name}
     textures.update({f"material_{index + 1}": texture_name for index in range(material_count)})
+    # The geometry is one block tall after normalization.  These display
+    # transforms keep held/GUI items readable without shrinking them to slivers.
     display = {
-        "gui": {"rotation": [30, 225, 0], "scale": [0.7, 0.7, 0.7]},
-        "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.45, 0.45, 0.45]},
-        "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.45, 0.45, 0.45]},
-        "thirdperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]},
-        "thirdperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.4, 0.4, 0.4]},
-        "ground": {"scale": [0.5, 0.5, 0.5]},
-        "fixed": {"scale": [0.6, 0.6, 0.6]},
+        "gui": {"rotation": [30, 225, 0], "scale": [1.0, 1.0, 1.0]},
+        "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.75, 0.75, 0.75]},
+        "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.75, 0.75, 0.75]},
+        "thirdperson_righthand": {"rotation": [0, 45, 0], "scale": [0.65, 0.65, 0.65]},
+        "thirdperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.65, 0.65, 0.65]},
+        "ground": {"scale": [0.75, 0.75, 0.75]},
+        "fixed": {"scale": [0.8, 0.8, 0.8]},
     }
     normal = {
         # item/generated is for flat layer textures and can ignore elements.
@@ -302,7 +318,7 @@ def make_models(boxes: list[dict], document: dict) -> tuple[dict, dict, dict]:
 
 
 def make_admin_model(normal: dict) -> dict:
-    """Create the OP appearance as a texture variant of the same geometry."""
+    """Create the larger OP/insane appearance with the same geometry."""
     texture_name = "universalhammer:item/universal_hammer_admin"
     textures = {"particle": texture_name}
     textures.update({
@@ -313,6 +329,7 @@ def make_admin_model(normal: dict) -> dict:
     return {
         "parent": "universalhammer:item/universal_hammer",
         "textures": textures,
+        "display": scaled_display(normal.get("display", {}), ADMIN_DISPLAY_SCALE),
     }
 
 
