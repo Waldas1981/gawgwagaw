@@ -11,5 +11,6 @@
 - Added optional HTTPS/SHA-1 resource-pack delivery and configurable minimum attack interval.
 - Added unit tests for server-independent core logic and GitHub Actions verification.
 - Added a disposable Paper 26.3 startup and `/hammer reload` smoke test to CI.
+- Converted the supplied static `hammer.glb` into 43 vanilla cuboid elements with preserved atlas UVs and a separate Overcharged texture variant; added reproducible conversion and resource-pack validation tools.
 
-Compilation, unit tests, resource-pack packaging, and the Paper initialization/reload smoke test pass in CI. Real-client rendering and multiplayer ability/performance testing remain pending; this is not a published release.
+The workflow is configured to run compilation, unit tests, resource-pack validation, and the Paper initialization/reload smoke test. Real-client rendering and multiplayer ability/performance testing remain pending; this is a development snapshot, not a fully validated release.

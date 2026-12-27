@@ -16,7 +16,7 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 1. Build with `mvn clean verify` using JDK 25 and Maven.
 2. Copy `target/UniversalHammer-0.1.0.jar` into the server's `plugins/` directory.
 3. Start the server once. The plugin exports its resource pack to `plugins/UniversalHammer/resource-pack/` when `resource-pack.auto-export` is enabled.
-4. Build the standalone pack with `python3 scripts/build_resource_pack.py`, then copy `target/UniversalHammer-resource-pack.zip` to the client's resource-pack folder or host it on the server.
+4. Build the standalone pack with `python3 scripts/build_resource_pack.py`, then copy `target/UniversalHammer-resource-pack.zip` to the client's resource-pack folder or host it on the server. To regenerate the supplied GLB conversion first, run `python3 scripts/convert_hammer_glb.py`; see `docs/MODEL_PIPELINE.md`.
 5. Enable the pack in Minecraft. The item uses the namespaced `universalhammer:universal_hammer` item model; without the pack it remains a recognizable netherite-pickaxe base item.
 
 The plugin does not host a resource pack for you. Manual installation is the default. For optional automatic delivery, host the ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy.
@@ -76,12 +76,15 @@ See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for 
 ## Building and testing
 
 ```bash
-# JDK 25 and Maven required
+# JDK 25 and Maven required for the Java build
 mvn clean verify
+python3 scripts/convert_hammer_glb.py
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
 python3 scripts/build_resource_pack.py
+python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
 ```
 
-The unit tests cover server-independent geometry, cooldown state, progression math, and ability metadata. They do **not** prove real Paper compatibility. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
+The Java unit tests cover server-independent geometry, cooldown state, progression math, and ability metadata. The Python tests cover GLB geometry/UV validation and texture conversion. These checks do **not** prove real Paper compatibility or client rendering. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
 
 ## Project status and releases
 

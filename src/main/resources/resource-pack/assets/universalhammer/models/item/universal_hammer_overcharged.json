@@ -2,6 +2,11 @@
   "parent": "universalhammer:item/universal_hammer",
   "textures": {
     "particle": "universalhammer:item/universal_hammer_overcharged",
-    "hammer": "universalhammer:item/universal_hammer_overcharged"
+    "material_1": "universalhammer:item/universal_hammer_overcharged",
+    "material_2": "universalhammer:item/universal_hammer_overcharged",
+    "material_3": "universalhammer:item/universal_hammer_overcharged",
+    "material_4": "universalhammer:item/universal_hammer_overcharged",
+    "material_5": "universalhammer:item/universal_hammer_overcharged",
+    "material_6": "universalhammer:item/universal_hammer_overcharged"
   }
 }

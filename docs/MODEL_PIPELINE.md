@@ -1,35 +1,62 @@
 # Custom models, GLB, and animation pipeline
 
-## What Minecraft Java can consume
+## Supplied asset and conversion result
 
-A vanilla Java resource pack consumes JSON item/block models, textures, item definitions, and display transforms. It does **not** automatically execute a GLB mesh, skeleton, or glTF animation clip. An `ItemDisplay` can show an item model and interpolate server-driven transformation/location changes, but that is not a general glTF animation player.
+`hammer.glb` is the requester-supplied glTF 2.0 source and remains tracked at the repository root. Inspection found:
 
-The bundled model is an original, simple cuboid hammer exported as JSON with a 16×16 original texture. It is a fallback visual identity, not a claim that an arbitrary GLB was perfectly converted.
+- 16 meshes, 43 axis-aligned cuboid groups, and 516 triangles;
+- 6 materials and one embedded 128×128 RGBA PNG atlas (seven texture references to that image);
+- no animation clips and no skins;
+- bounds approximately `[-0.5625, 0, -0.275]` to `[0.5625, 1.75, 0.275]`.
 
-## If you supply a GLB
+The converter produces vanilla Java cuboids rather than claiming to execute the GLB. It writes:
 
-1. Preserve the original file and record its source/license. Do not redistribute an asset you do not have permission to use.
-2. Inspect with Blender or a glTF inspector: scene units, mesh count, triangle count, materials, texture sizes, UVs, pivot/origin, skeleton/bones, skins, and animation clip names/durations.
-3. Decide the target: a static item model, a small Blockbench cuboid approximation, or a custom shader/display-entity engine. Vanilla item models are the lowest-risk choice.
-4. Normalize scale and pivot in Blender. A practical starting point is a weapon roughly 1–2 blocks long, with the grip at the intended hand pivot. Check first-/third-person, GUI, ground, and fixed transforms separately.
-5. Bake static geometry to a Blockbench **Block/Item model**. Keep elements within Minecraft's supported model bounds and use supported cuboid rotations; arbitrary mesh triangles and free multi-axis cube rotations are not equivalent.
-6. Export textures as PNG, preserve UVs, and use power-of-two resolutions where practical. Check for missing texture references and black/purple missing-model output in a test client.
-7. Put the exported model under `assets/<namespace>/models/item/`, the texture under `assets/<namespace>/textures/item/`, and bind it through `assets/<namespace>/items/<item>.json` for the target version. The plugin uses `ItemMeta#setItemModel` on Paper 26.3.
-8. Recreate animation separately. For this plugin, `AnimationService` drives display transformation and location on the main thread. For skeletal GLB clips, either bake each clip into a sequence of approved models/transforms or use a deliberately engineered custom renderer; do not expect the GLB clip to play by itself.
-9. Test model scale, hand alignment, resource-pack priority, and performance on a real client. A model that looks correct in Blender can still be wrong in first-person view.
+- `assets/universalhammer/models/item/universal_hammer.json`;
+- `assets/universalhammer/models/item/universal_hammer_overcharged.json`;
+- `assets/universalhammer/textures/item/universal_hammer.png` (the extracted atlas);
+- `assets/universalhammer/textures/item/universal_hammer_overcharged.png` (a deterministic violet/blue grade with alpha preserved).
 
-## Conversion limitations
+The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged model inherits the normal geometry and overrides the texture variables; it is not a second animation or a skinned model.
 
-- glTF skins, bones, morph targets, and animation curves have no automatic vanilla item-model equivalent.
-- Mesh decimation can change silhouette and UV quality; it should be an explicit artistic decision.
-- Resource-pack models cannot reproduce every shader, distortion, or particle effect. Those belong in the plugin's particle/display systems or a custom client-side engine.
-- Display entities cost network/entity resources. The plugin caps them and makes them optional; do not spawn one per particle or per target.
+## Reproduce the conversion
 
-## Validation checklist
+Run from the repository root with Python 3 (standard library only):
 
-- [ ] Model opens without missing textures in Blockbench/Blender.
-- [ ] JSON parses and item definition points to the correct namespaced model.
-- [ ] `pack.mcmeta` matches the target client version (bundled pack targets 26.3 resource format 97.1).
-- [ ] First-person and third-person transforms are checked in-game.
-- [ ] Static model and animation timing are tested on Paper 26.3 with more than one player nearby.
-- [ ] Asset license and attribution are recorded.
+```bash
+python3 scripts/convert_hammer_glb.py
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 scripts/build_resource_pack.py
+python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
+```
+
+The converter reads the GLB chunks directly, extracts the embedded PNG, and validates the source before writing output. It checks indexed triangle primitives, eight-corner axis-aligned boxes, six two-triangle faces per box, vertex normals and winding, rectangular UV islands, and Minecraft's canonical face orientation. Both glTF and Minecraft JSON use a top-left UV origin; the converter also checks the side/top/bottom orientation rather than merely copying UV bounds.
+
+The input must be a flat scene with identity node transforms and one shared embedded base-color atlas. Unsupported node hierarchies, non-box geometry, animations, skins, missing textures, and inconsistent UV mappings fail with an error instead of being silently approximated. Generated files are checked by CI with `git diff --exit-code` after regeneration.
+
+## What vanilla models cannot reproduce
+
+- glTF skeletons, skins, morph targets, animation curves, and arbitrary mesh topology have no automatic vanilla item-model equivalent. This conversion is intentionally static; the GLB contains no clips to preserve.
+- PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color atlas is retained; the Overcharged color grade is an approximation, not a glTF PBR renderer.
+- Arbitrary triangles, non-axis-aligned cuboids, and free multi-axis element rotations are not accepted by this converter. Bake or simplify such geometry in a modeling tool first.
+- Display transforms are starting points. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check.
+- The plugin's `AnimationService` and particles are separate systems. They do not play GLB animation clips.
+
+## Validation and release limits
+
+The automated pipeline checks geometry/UV conversion, Python regression tests, JSON parsing, local texture/model references, model bounds, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
+
+These checks do **not** prove real-client rendering, missing-texture behavior in every atlas context, hand alignment, ability hits, GUI interaction, multiplayer synchronization, or performance. Those remain explicit integration checks in `docs/TESTING.md`.
+
+- [x] Supplied GLB inspected and source preserved.
+- [x] Cuboid geometry, winding, normals, and UV orientation checked by the converter.
+- [x] Generated JSON and texture references checked by the standard-library validator.
+- [ ] Real Minecraft client loads the pack with no missing textures or model errors.
+- [ ] First-/third-person and GUI transforms checked in game.
+- [ ] Static model and plugin-driven animation timing checked with multiple players.
+- [ ] Asset redistribution permission and attribution confirmed for the project.
+
+## Provenance
+
+The source is the `hammer.glb` supplied with the project request. No separate license or attribution metadata was supplied with the file; retain this provenance note and confirm redistribution permission before publishing the asset outside this project.
+
+References used for format decisions: [glTF 2.0 specification](https://kcoley.github.io/glTF/specification/2.0/), [Minecraft model documentation](https://minecraft.wiki/w/Model), and [Minecraft texture metadata](https://minecraft.wiki/w/Resource_pack).

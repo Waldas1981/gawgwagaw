@@ -13,7 +13,7 @@ Run with `mvn clean verify`. A passing unit suite is not evidence of real server
 
 ## Current CI coverage
 
-The `verify` job compiles all sources with Java 25, runs the JUnit suite, builds the resource-pack ZIP, and uploads both artifacts. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks for plugin-specific startup errors. A successful smoke job verifies **initialization and reload only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance.
+The `verify` job regenerates the hammer model from `hammer.glb`, runs four server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite, builds and validates the resource-pack ZIP, and uploads both artifacts. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks for plugin-specific startup errors. A successful smoke job verifies **initialization and reload only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance.
 
 ## Required Paper 26.3 integration checks
 
@@ -35,4 +35,4 @@ These are designed checks, not claims of completed results:
 
 ## Release gate
 
-Do not publish a GitHub Release until the CI build and unit tests pass, the resource pack is inspected, and the integration checks above have actual dated results. Record failures and unresolved uncertainty in the release notes rather than claiming a bug-free plugin.
+Do not publish a stable release until the CI build and unit tests pass, the resource pack is inspected, and the integration checks above have actual dated results. A development prerelease may be published only after the CI build, unit tests, resource validation, and Paper startup/reload smoke pass; its notes must explicitly list the unperformed client, gameplay, multiplayer, and performance checks. Never describe a prerelease as fully validated or bug-free.

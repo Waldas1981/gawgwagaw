@@ -22,10 +22,17 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      - name: Regenerate and test the hammer model
+        run: |
+          python3 scripts/convert_hammer_glb.py
+          python3 -m unittest discover -s scripts -p 'test_*.py' -v
+          git diff --exit-code -- src/main/resources/resource-pack
       - name: Compile and run unit tests
         run: mvn -B -ntp clean verify
-      - name: Package resource pack
-        run: python3 scripts/build_resource_pack.py
+      - name: Package and validate resource pack
+        run: |
+          python3 scripts/build_resource_pack.py
+          python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
       - name: Upload plugin artifact
         if: success()
         uses: actions/upload-artifact@v4
