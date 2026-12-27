@@ -31,7 +31,7 @@ public final class HammerRenderer {
         poseStack.rotate(Axis.YP, (float) Math.toRadians(yaw + spin));
         poseStack.rotate(Axis.XP, (float) Math.toRadians(-pitch + tilt));
         poseStack.scale(finalScale, finalScale, finalScale);
-        poseStack.translate(-mesh.bounds().centerX(), -mesh.bounds().min[1], -mesh.bounds().centerZ());
+        poseStack.translate(-mesh.bounds().centerX(), -mesh.bounds().min()[1], -mesh.bounds().centerZ());
 
         for (HammerMesh.Primitive primitive : mesh.primitives()) {
             if (primitive.material() < 0 || primitive.material() >= mesh.materials().size()) {
