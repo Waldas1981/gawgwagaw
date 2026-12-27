@@ -142,6 +142,41 @@ def validate_model(path: Path, models: dict[Path, dict], source: Path) -> int:
     return face_count
 
 
+def validate_sounds(source: Path) -> int:
+    """Validate custom sound events and their referenced OGG Vorbis files."""
+    manifest_path = source / "assets/universalhammer/sounds.json"
+    if not manifest_path.is_file():
+        return 0
+    manifest = load_json(manifest_path)
+    if not isinstance(manifest, dict):
+        raise ValueError(f"Sound manifest must be an object: {manifest_path}")
+    event_count = 0
+    for event, definition in manifest.items():
+        if not isinstance(event, str) or not event or not isinstance(definition, dict):
+            raise ValueError(f"Invalid sound event definition in {manifest_path}")
+        sounds = definition.get("sounds")
+        if not isinstance(sounds, list) or not sounds:
+            raise ValueError(f"Sound event {event!r} has no sounds in {manifest_path}")
+        for entry in sounds:
+            name = entry if isinstance(entry, str) else entry.get("name") if isinstance(entry, dict) else None
+            if not isinstance(name, str) or not name:
+                raise ValueError(f"Sound event {event!r} has an invalid sound name in {manifest_path}")
+            namespace, separator, sound_path = name.partition(":")
+            if not separator:
+                namespace, sound_path = "minecraft", name
+            if (not namespace or not sound_path or sound_path.startswith("/")
+                    or ".." in Path(sound_path).parts):
+                raise ValueError(f"Invalid sound location {name!r} in {manifest_path}")
+            ogg_path = source / "assets" / namespace / "sounds" / (sound_path + ".ogg")
+            if not ogg_path.is_file():
+                raise ValueError(f"Missing sound file {name!r} referenced by {event!r}")
+            data = ogg_path.read_bytes()
+            if not data.startswith(b"OggS") or b"vorbis" not in data[:8192]:
+                raise ValueError(f"Sound file is not OGG Vorbis: {ogg_path}")
+        event_count += 1
+    return event_count
+
+
 def validate(source: Path, zip_path: Path | None = None) -> None:
     if not source.is_dir():
         raise ValueError(f"Resource-pack source directory not found: {source}")
@@ -153,6 +188,7 @@ def validate(source: Path, zip_path: Path | None = None) -> None:
         raise ValueError("pack.mcmeta is missing or has no pack object")
     models = {path.relative_to(source): load_json(path) for path in source.rglob("models/**/*.json")}
     face_count = sum(validate_model(path, models, source) for path in models)
+    sound_event_count = validate_sounds(source)
     item_count = 0
     for path in sorted(source.rglob("items/*.json")):
         definition = load_json(path)
@@ -179,7 +215,8 @@ def validate(source: Path, zip_path: Path | None = None) -> None:
             for name, path in source_files.items():
                 if archive.read(name) != path.read_bytes():
                     raise ValueError(f"ZIP content differs from source: {name}")
-    print(f"RESOURCE_PACK_VALID: {len(models)} models, {face_count} faces, {item_count} item definitions, {png_count} PNGs")
+    print(f"RESOURCE_PACK_VALID: {len(models)} models, {face_count} faces, {item_count} item definitions, "
+          f"{png_count} PNGs, {sound_event_count} sound events")
     if zip_path is not None:
         print(f"ZIP_VALID: {zip_path} ({len(source_files)} files)")
 

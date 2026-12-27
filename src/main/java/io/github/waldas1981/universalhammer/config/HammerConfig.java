@@ -176,6 +176,29 @@ public final class HammerConfig {
         return number("animations.storm-display-scale", 1.25, 0.25, 4.0);
     }
 
+    /** Master switch for authored cues and their vanilla fallback layer. */
+    public boolean audioEnabled() {
+        return bool("audio.enabled", true);
+    }
+
+    /** When false, WeaponSound cues use only their vanilla fallback sound. */
+    public boolean customSoundsEnabled() {
+        return bool("audio.custom-sounds", true);
+    }
+
+    /** Master authored-cue volume multiplier, clamped to the supported 0..2 range. */
+    public float soundVolume() {
+        return (float) number("audio.volume", 1.0, 0.0, 2.0);
+    }
+
+    /**
+     * Relative volume of the quiet vanilla layer played under a custom cue.
+     * This gives clients without the resource pack audible positional feedback.
+     */
+    public float fallbackSoundLayer() {
+        return (float) number("audio.fallback-layer", 0.25, 0.0, 1.0);
+    }
+
     public boolean resourcePackEnabled() {
         return bool("resource-pack.enabled", true);
     }

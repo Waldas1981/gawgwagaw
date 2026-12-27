@@ -123,6 +123,16 @@ animations:
   admin-display-scale: 1.5
   storm-display-scale: 1.25
 
+audio:
+  enabled: true
+  # Original OGG cues are resolved by the resource pack. Set false to use
+  # only the closest vanilla fallback sound for every WeaponSound cue.
+  custom-sounds: true
+  volume: 1.0 # multiplier applied to authored cues
+  # Quiet vanilla layer under custom cues, so players without the pack still
+  # receive positional feedback. 0.0 disables the layer; 1.0 makes it equal.
+  fallback-layer: 0.25
+
 resource-pack:
   enabled: true
   # Extract the ZIP embedded in this plugin JAR to the plugin data folder.

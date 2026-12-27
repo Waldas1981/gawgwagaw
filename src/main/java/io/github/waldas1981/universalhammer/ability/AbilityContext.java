@@ -1,7 +1,10 @@
 package io.github.waldas1981.universalhammer.ability;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.EffectSequenceEngine;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
+import io.github.waldas1981.universalhammer.audio.SoundService;
+import io.github.waldas1981.universalhammer.audio.WeaponSound;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.core.Geometry;
 import io.github.waldas1981.universalhammer.core.TaskRegistry;
@@ -29,10 +32,13 @@ public final class AbilityContext {
     private final Messages messages;
     private final ParticleService particles;
     private final AnimationService animations;
+    private final SoundService sounds;
+    private final EffectSequenceEngine effects;
     private final TaskRegistry tasks;
 
     public AbilityContext(Player player, AbilityId id, AbilitySettings settings, HammerConfig config,
-                          Messages messages, ParticleService particles, AnimationService animations, TaskRegistry tasks) {
+                          Messages messages, ParticleService particles, AnimationService animations,
+                          SoundService sounds, EffectSequenceEngine effects, TaskRegistry tasks) {
         this.player = player;
         this.id = id;
         this.settings = settings;
@@ -40,6 +46,8 @@ public final class AbilityContext {
         this.messages = messages;
         this.particles = particles;
         this.animations = animations;
+        this.sounds = sounds;
+        this.effects = effects;
         this.tasks = tasks;
     }
 
@@ -61,6 +69,14 @@ public final class AbilityContext {
 
     public AnimationService animations() {
         return animations;
+    }
+
+    public SoundService sounds() {
+        return sounds;
+    }
+
+    public EffectSequenceEngine effects() {
+        return effects;
     }
 
     public Location target() {
@@ -163,6 +179,11 @@ public final class AbilityContext {
 
     public void sound(Location location, Sound sound, float volume, float pitch) {
         particles.sound(location, sound, volume, pitch);
+    }
+
+    /** Authored positional cue (resource-pack OGG plus a quiet vanilla layer). */
+    public void cue(Location location, WeaponSound sound, float volume, float pitch) {
+        sounds.playAt(location, sound, volume, pitch);
     }
 
     public void actionBar(String text) {

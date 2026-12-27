@@ -1,8 +1,10 @@
 package io.github.waldas1981.universalhammer;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.EffectSequenceEngine;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
+import io.github.waldas1981.universalhammer.audio.SoundService;
 import io.github.waldas1981.universalhammer.command.HammerCommand;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
@@ -29,6 +31,8 @@ public final class UniversalHammerPlugin extends JavaPlugin {
     private CooldownService cooldowns;
     private ParticleService particles;
     private AnimationService animations;
+    private SoundService sounds;
+    private EffectSequenceEngine effects;
     private OverchargeService overcharge;
     private AbilityManager abilities;
     private HammerMenu menu;
@@ -45,9 +49,11 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         cooldowns = new CooldownService(this);
         particles = new ParticleService(config);
         animations = new AnimationService(this, config, weapons, particles, tasks);
+        sounds = new SoundService(config);
+        effects = new EffectSequenceEngine(tasks);
         overcharge = new OverchargeService(this, config, weapons, tasks);
         abilities = new AbilityManager(this, config, messages, cooldowns, progression, weapons, particles,
-                animations, tasks, overcharge);
+                animations, sounds, effects, tasks, overcharge);
         menu = new HammerMenu(this, config, messages, weapons, progression, cooldowns, abilities);
         resourcePacks = new ResourcePackService(this, config);
 

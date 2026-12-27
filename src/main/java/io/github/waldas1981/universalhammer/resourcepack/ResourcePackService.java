@@ -26,7 +26,15 @@ public final class ResourcePackService {
             "assets/universalhammer/models/item/universal_hammer_admin.json",
             "assets/universalhammer/textures/item/universal_hammer.png",
             "assets/universalhammer/textures/item/universal_hammer_overcharged.png",
-            "assets/universalhammer/textures/item/universal_hammer_admin.png");
+            "assets/universalhammer/textures/item/universal_hammer_admin.png",
+            "assets/universalhammer/sounds.json",
+            "assets/universalhammer/sounds/swing.ogg",
+            "assets/universalhammer/sounds/charge.ogg",
+            "assets/universalhammer/sounds/impact.ogg",
+            "assets/universalhammer/sounds/storm.ogg",
+            "assets/universalhammer/sounds/ultimate.ogg",
+            "assets/universalhammer/sounds/transform.ogg",
+            "assets/universalhammer/sounds/cooldown.ogg");
 
     private final JavaPlugin plugin;
     private final HammerConfig config;

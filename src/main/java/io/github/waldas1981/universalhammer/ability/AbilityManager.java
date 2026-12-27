@@ -1,8 +1,10 @@
 package io.github.waldas1981.universalhammer.ability;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.EffectSequenceEngine;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
 import io.github.waldas1981.universalhammer.ability.impl.*;
+import io.github.waldas1981.universalhammer.audio.SoundService;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
 import io.github.waldas1981.universalhammer.core.TaskRegistry;
@@ -30,6 +32,8 @@ public final class AbilityManager {
     private final WeaponService weapons;
     private final ParticleService particles;
     private final AnimationService animations;
+    private final SoundService sounds;
+    private final EffectSequenceEngine effects;
     private final TaskRegistry tasks;
     private final OverchargeService overcharge;
     private final Map<AbilityId, Ability> handlers = new EnumMap<>(AbilityId.class);
@@ -37,7 +41,8 @@ public final class AbilityManager {
 
     public AbilityManager(JavaPlugin plugin, HammerConfig config, Messages messages, CooldownService cooldowns,
                           ProgressionService progression, WeaponService weapons, ParticleService particles,
-                          AnimationService animations, TaskRegistry tasks, OverchargeService overcharge) {
+                          AnimationService animations, SoundService sounds, EffectSequenceEngine effects,
+                          TaskRegistry tasks, OverchargeService overcharge) {
         this.plugin = plugin;
         this.config = config;
         this.messages = messages;
@@ -46,6 +51,8 @@ public final class AbilityManager {
         this.weapons = weapons;
         this.particles = particles;
         this.animations = animations;
+        this.sounds = sounds;
+        this.effects = effects;
         this.tasks = tasks;
         this.overcharge = overcharge;
         register(AbilityId.TITAN_IMPACT, new TitanImpact());
@@ -107,7 +114,8 @@ public final class AbilityManager {
         activeUntil.put(player.getUniqueId(), System.currentTimeMillis() + (settings.durationTicks() + 10L) * 50L);
         try {
             animations.playCharge(player, settings.durationTicks());
-            AbilityContext context = new AbilityContext(player, id, settings, config, messages, particles, animations, tasks);
+            AbilityContext context = new AbilityContext(player, id, settings, config, messages, particles, animations,
+                    sounds, effects, tasks);
             handlers.get(id).execute(context);
             messages.send(player, "ability-activated", Map.of("ability", messages.abilityName(id)));
             return true;
@@ -130,6 +138,7 @@ public final class AbilityManager {
 
     public void cancel(Player player) {
         activeUntil.remove(player.getUniqueId());
+        effects.cancelOwner(player.getUniqueId());
         tasks.cancelOwner(player.getUniqueId());
         animations.cancel(player);
         cooldowns.save(player);
@@ -141,6 +150,7 @@ public final class AbilityManager {
     }
 
     public void close() {
+        effects.close();
         activeUntil.clear();
     }
 

@@ -275,9 +275,10 @@ public final class AnimationService {
     }
 
     private Matrix4f stormTransformation(double progress, double scale) {
-        float angle = (float) (progress * Math.PI * 4.0);
-        float tilt = (float) (Math.sin(progress * Math.PI) * 0.25);
-        float finalScale = (float) ((1.0 + Math.sin(progress * Math.PI) * 0.2) * scale);
+        double eased = Easing.easeInOutCubic(progress);
+        float angle = (float) (eased * Math.PI * 4.0);
+        float tilt = (float) (Easing.pulse(progress) * 0.25);
+        float finalScale = (float) ((1.0 + Easing.pulse(progress) * 0.2) * scale);
         return new Matrix4f().rotateY(angle).rotateX(tilt).scale(finalScale);
     }
 
@@ -297,8 +298,9 @@ public final class AnimationService {
             case CHARGE -> 2.0f;
             case IMPACT -> 0.25f;
         };
-        float angle = (float) (progress * Math.PI * 2.0 * turns);
-        float tilt = (float) (Math.sin(progress * Math.PI) * (kind == AnimationKind.IMPACT ? 0.8 : 0.35));
+        double eased = Easing.easeInOutCubic(progress);
+        float angle = (float) (eased * Math.PI * 2.0 * turns);
+        float tilt = (float) (Easing.pulse(progress) * (kind == AnimationKind.IMPACT ? 0.8 : 0.35));
         return new Matrix4f().rotateY(angle).rotateX(tilt).scale((float) scale);
     }
 }

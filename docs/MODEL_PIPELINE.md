@@ -73,9 +73,13 @@ The storm tests check source counts, ribbon-station segmentation, deterministic 
 - Display transforms are sized starting points, not a substitute for visual tuning. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check, including whether the enlarged OP icon clips.
 - The plugin's `AnimationService` and particles are separate systems. They do not play GLB animation clips.
 
+## Original audio assets
+
+`scripts/generate_audio.py` deterministically synthesizes seven original mono OGG Vorbis cues (swing, charge, impact, storm, ultimate, transform, cooldown) into `assets/universalhammer/sounds/`. It uses no recorded samples or third-party audio. Regeneration requires the pinned packages in `scripts/requirements-audio.txt`; the generated OGG files are committed so normal CI builds do not need audio packages. `assets/universalhammer/sounds.json` maps those files to `universalhammer:*` sound events, and `scripts/validate_resource_pack.py` checks the manifest, referenced paths, and OGG Vorbis headers.
+
 ## Validation and release limits
 
-The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, normal/Overcharged/OP/storm display-scale regressions, Python regression tests, JSON parsing, local texture/model references, model bounds, display-scale bounds and rotation fields, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
+The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, normal/Overcharged/OP/storm display-scale regressions, Python regression tests, JSON parsing, local texture/model references, model bounds, display-scale bounds and rotation fields, PNG headers, sound-event references, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
 
 These checks do **not** prove real-client rendering, missing-texture behavior in every atlas context, hand alignment, ability hits, GUI interaction, multiplayer synchronization, or performance. Those remain explicit integration checks in `docs/TESTING.md`.
 
