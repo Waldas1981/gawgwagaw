@@ -140,6 +140,16 @@ GitHub Actions run [52120354077](https://github.com/Waldas1981/gawgwagaw/actions
 
 Real-client rendering, audio audition, multiplayer behaviour, and performance measurement remain open (see section 10).
 
+## Addendum 2 — pack embedded in the JAR and delivered on join
+
+Follow-up (`0704add`, CI run [52121270659](https://github.com/Waldas1981/gawgwagaw/actions/runs/52121270659) passed `verify` and `server-smoke`):
+
+- The resource pack (33 files: 4 models, 16 PNGs, 7 sound events) is embedded in the plugin JAR as `UniversalHammer-resource-pack.zip`; CI's `validate_plugin_pack.py` checks the embedded ZIP byte-for-byte against the pack sources.
+- On startup the plugin exports the ZIP and, by default, **hosts it from the server itself** (small built-in JDK HTTP server on `resource-pack.host-port`, default Minecraft port + 1) and **offers it to every player on join** (`resource-pack.send-on-join: true`). An external `resource-pack.url` still takes precedence when configured. The SHA-1 sent to clients is computed from the exact embedded ZIP; `resource-pack.sha1` may be left blank.
+- The console logs `Hosting Universal Hammer resource pack at http://<host>:<port>/UniversalHammer-resource-pack.zip (SHA-1 ...)` at startup. Remote players need that host port reachable and `resource-pack.public-host` set correctly when auto-detection (config → `server-ip` → `127.0.0.1`) does not match how they connect.
+- New server-independent tests cover SHA-1 vectors, host-port resolution, and IPv6 URL bracketing (`ResourcePackServiceTest`).
+- Still unverified: an actual client joining and loading the pack end-to-end (the smoke job has no client), and remote reachability behind NAT/port-forwarding.
+
 ## Quality-gate status for this milestone
 
 | Gate | Worldbreaker | Whole weapon |
