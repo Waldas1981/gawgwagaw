@@ -55,7 +55,7 @@ public final class ClientVisualService {
         Location eye = source.getEyeLocation();
         Location target = eye.clone().add(eye.getDirection().normalize().multiply(3.0));
         broadcast(event(EVENT_ABILITY, id.ordinal(), source, origin, target,
-                settings.durationTicks(), settings.radius(), flags(source, overcharged, false)));
+                settings.durationTicks(), (float) settings.radius(), flags(source, overcharged, false)));
     }
 
     /** Sends a swing, equip, charge, or impact animation event. */
