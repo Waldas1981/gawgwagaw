@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRegisterChannelEvent;
 
 /** Loads persistent state on join and releases all online-only resources on exit. */
 public final class PlayerConnectionListener implements Listener {
@@ -50,6 +51,13 @@ public final class PlayerConnectionListener implements Listener {
         }
         resourcePacks.send(player);
         clientVisuals.syncLater(player);
+    }
+
+    @EventHandler
+    public void onChannelRegister(PlayerRegisterChannelEvent event) {
+        if (ClientVisualService.CHANNEL.equals(event.getChannel())) {
+            clientVisuals.syncLater(event.getPlayer());
+        }
     }
 
     @EventHandler

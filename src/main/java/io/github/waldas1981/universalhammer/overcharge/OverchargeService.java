@@ -16,6 +16,7 @@ public final class OverchargeService {
     private final HammerConfig config;
     private final WeaponService weapons;
     private final TaskRegistry tasks;
+    private StateListener stateListener = (player, active) -> { };
     private final Map<UUID, Long> activeUntil = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> expiryTasks = new HashMap<>();
 
@@ -24,6 +25,13 @@ public final class OverchargeService {
         this.config = config;
         this.weapons = weapons;
         this.tasks = tasks;
+    }
+
+    public void setStateListener(StateListener listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("State listener cannot be null");
+        }
+        this.stateListener = listener;
     }
 
     public boolean activate(Player player) {
@@ -39,6 +47,7 @@ public final class OverchargeService {
             previous.cancel();
         }
         weapons.setOvercharged(player, true);
+        stateListener.onState(player, true);
         TaskRegistry.Scheduled expiryTask = tasks.later(player.getUniqueId(), () -> expire(player.getUniqueId(), expiry),
                 Math.max(1L, (long) (config.overchargeDurationSeconds() * 20.0)));
         expiryTasks.put(player.getUniqueId(), expiryTask);
@@ -70,6 +79,7 @@ public final class OverchargeService {
             task.cancel();
         }
         weapons.setOvercharged(player, false);
+        stateListener.onState(player, false);
     }
 
     public void unload(Player player) {
@@ -77,6 +87,7 @@ public final class OverchargeService {
     }
 
     public void close() {
+        stateListener = (player, active) -> { };
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             clear(player);
         }
@@ -94,6 +105,12 @@ public final class OverchargeService {
         Player player = plugin.getServer().getPlayer(playerId);
         if (player != null && player.isOnline()) {
             weapons.setOvercharged(player, false);
+            stateListener.onState(player, false);
         }
+    }
+
+    @FunctionalInterface
+    public interface StateListener {
+        void onState(Player player, boolean overcharged);
     }
 }

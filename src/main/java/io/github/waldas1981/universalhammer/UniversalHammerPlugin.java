@@ -48,6 +48,7 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         particles = new ParticleService(config);
         overcharge = new OverchargeService(this, config, weapons, tasks);
         clientVisuals = new ClientVisualService(this, weapons, overcharge);
+        overcharge.setStateListener((player, active) -> clientVisuals.sendState(player, active));
         clientVisuals.register();
         animations = new AnimationService(this, config, weapons, particles, tasks, overcharge, clientVisuals);
         abilities = new AbilityManager(this, config, messages, cooldowns, progression, weapons, particles,
