@@ -58,6 +58,14 @@ public final class Messages {
         return get(key, Map.of("name", id.displayName()));
     }
 
+    public String abilityDescription(AbilityId id) {
+        String key = "ability-description." + id.configKey();
+        if (!selected.isSet(key) && !english.isSet(key)) {
+            return color(id.description());
+        }
+        return get(key);
+    }
+
     public void send(CommandSender receiver, String key) {
         send(receiver, key, Collections.emptyMap());
     }

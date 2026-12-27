@@ -57,7 +57,7 @@ public final class HammerMenu {
             Material material = !enabled || !unlocked ? Material.BARRIER
                     : progression.selectedAbility(player) == id ? Material.EMERALD : Material.PAPER;
             List<String> lore = new ArrayList<>();
-            lore.add(messages.color("§7" + id.description()));
+            lore.add(messages.color("§7" + messages.abilityDescription(id)));
             lore.add(messages.color("§8Cooldown §7" + settings.cooldownSeconds() + "s §8| §7Damage §e"
                     + settings.damage() + " §8| §7Radius §e" + settings.radius()));
             if (!enabled) {
