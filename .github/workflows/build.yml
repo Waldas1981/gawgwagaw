@@ -22,7 +22,22 @@ jobs:
           java-version: "25"
           cache: maven
       - name: Compile and run unit tests
-        run: mvn -B -ntp clean verify
+        run: |
+          mkdir -p target
+          set -o pipefail
+          mvn -B -ntp clean verify 2>&1 | tee target/uh-build.log
+      - name: Publish temporary compiler diagnostics
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo '### Temporary CI compiler diagnostics'
+            echo '```text'
+            tail -n 220 target/uh-build.log
+            echo '```'
+          } > target/uh-diagnostics.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file target/uh-diagnostics.md
       - name: Package resource pack
         run: python3 scripts/build_resource_pack.py
       - name: Upload plugin artifact
