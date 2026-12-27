@@ -1,0 +1,19 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local build tools and server files
+.tools/
+.server/
+*.tmp
+.DS_Store

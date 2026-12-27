@@ -1,0 +1,34 @@
+# Testing and verification matrix
+
+## Automated unit tests (server-independent)
+
+The JUnit suite covers:
+
+- ring geometry, radius boundaries, and clamped interpolation;
+- independent cooldowns, expiry, snapshots, restoration, and invalid durations;
+- progression levels, thresholds, upgrade costs, and maximum-tier behavior;
+- all ten ability identifiers, aliases, and settings validation.
+
+Run with `mvn clean verify`. A passing unit suite is not evidence of real server compatibility.
+
+## Required Paper 26.3 integration checks
+
+These are designed checks, not claims of completed results:
+
+- [ ] Plugin enables and disables cleanly with no lingering tasks/entities.
+- [ ] `/hammer`, every subcommand, tab completion, and permission denial.
+- [ ] Valid and invalid configuration values fall back without startup failure.
+- [ ] Hammer recognition survives inventory moves and server restarts.
+- [ ] Each ability activates, respects cooldown/unlock/permission, and damages eligible targets.
+- [ ] Two players activate different abilities simultaneously without crossing cooldowns or task ownership.
+- [ ] Player quit, world change, and reload cancel visual tasks and remove displays.
+- [ ] Cooldowns, XP, essence, tier, and selected ability survive a restart.
+- [ ] GUI clicks cannot affect another player's inventory or select locked abilities.
+- [ ] Resource pack loads with no missing model/texture errors in a real client.
+- [ ] Overcharge model and damage modifier expire and restore correctly.
+- [ ] No terrain changes occur with the default configuration.
+- [ ] A short multiplayer run checks tick time, entity count, task count, and memory.
+
+## Release gate
+
+Do not publish a GitHub Release until the CI build and unit tests pass, the resource pack is inspected, and the integration checks above have actual dated results. Record failures and unresolved uncertainty in the release notes rather than claiming a bug-free plugin.

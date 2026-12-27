@@ -1,0 +1,7 @@
+{
+  "parent": "universalhammer:item/universal_hammer",
+  "textures": {
+    "particle": "universalhammer:item/universal_hammer_overcharged",
+    "hammer": "universalhammer:item/universal_hammer_overcharged"
+  }
+}

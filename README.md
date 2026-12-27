@@ -1,1 +1,90 @@
-# gawgwagaw
+# Universal Hammer
+
+Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, ten distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
+
+> **Status:** initial implementation. Automated compilation and unit tests are configured in GitHub Actions; a real Paper server compatibility test has not yet been performed in this workspace. See `docs/TESTING.md` for the verification matrix.
+
+## Requirements
+
+- Paper **26.3** (the plugin descriptor declares `api-version: '26.3'`).
+- **Java 25** on the server.
+- Minecraft Java Edition **26.3** for the bundled resource pack.
+- No Vault, ProtocolLib, database, or other runtime dependency is required.
+
+## Installation
+
+1. Build with `mvn clean verify` using JDK 25 and Maven.
+2. Copy `target/UniversalHammer-0.1.0.jar` into the server's `plugins/` directory.
+3. Start the server once. The plugin exports its resource pack to `plugins/UniversalHammer/resource-pack/` when `resource-pack.auto-export` is enabled.
+4. Build the standalone pack with `python3 scripts/build_resource_pack.py`, then copy `target/UniversalHammer-resource-pack.zip` to the client's resource-pack folder or host it on the server.
+5. Enable the pack in Minecraft. The item uses the namespaced `universalhammer:universal_hammer` item model; without the pack it remains a recognizable netherite-pickaxe base item.
+
+The plugin does not automatically host or deliver a resource pack. Automatic delivery requires a server owner to configure and validate an HTTPS pack URL and client resource-pack policy; this initial version intentionally uses manual installation.
+
+## Controls
+
+- **Left click:** normal hammer attack with progression and Overcharge damage modifiers.
+- **Right click:** activate the selected ability.
+- **Sneak + right click:** open the hammer menu.
+- **`/hammer`:** open the menu.
+- **`/hammer ability <id>`:** select an unlocked ability.
+- **`/hammer abilities`:** list ability identifiers and lock status.
+- **`/hammer cooldown`:** inspect all cooldowns.
+- **`/hammer upgrade`:** spend essence to increase the weapon tier.
+- **`/hammer stats`:** inspect level, XP, essence, and tier.
+- **`/hammer give [player]`:** give a hammer (operator permission).
+- **`/hammer reload`:** reload configuration and messages (operator permission).
+
+Ability identifiers are `titan_impact`, `gravity_crush`, `thunderfall`, `earthbreaker`, `void_collapse`, `meteor_descent`, `cyclone_smash`, `dimensional_rift`, `overcharge`, and `worldbreaker`.
+
+## Abilities
+
+| Ability | Mechanic | Default cooldown |
+| --- | --- | ---: |
+| Titan Impact | Delayed radial ground shockwave | 8 s |
+| Gravity Crush | Gravity-well pull followed by impact | 12 s |
+| Thunderfall | Visual lightning strike; no fire-causing real strike | 10 s |
+| Earthbreaker | Expanding, terrain-safe visual fractures | 14 s |
+| Void Collapse | Imploding dark-energy rings and burst | 16 s |
+| Meteor Descent | Descending particle meteor and radial impact | 18 s |
+| Cyclone Smash | Spinning circular attack around the wielder | 15 s |
+| Dimensional Rift | Temporary rift that redirects targets sideways | 20 s |
+| Overcharge | Temporary model, sound, particle, and damage empowerment | 35 s |
+| Worldbreaker | Charged ultimate sequence and large final impact | 60 s |
+
+All ability damage, cooldown, radius, unlock level, duration, and enabled state can be changed under `abilities` in `config.yml`. Terrain modification is **not implemented and is always disabled in this safe release**. Effects do not intentionally break or place blocks.
+
+## Configuration and localization
+
+The main file is `src/main/resources/config.yml`, installed as `plugins/UniversalHammer/config.yml`. It covers weapon damage/model selection, every ability, Overcharge, progression, particle quality, task/entity limits, animation durations, GUI rows/title, resource-pack export, and messages.
+
+Invalid numeric values, materials, booleans, and durations fall back to safe defaults with a log warning instead of crashing startup. `messages_en.yml` and `messages_fr.yml` are included; set `locale: fr` for French or add another `messages_<locale>.yml` file. English is the fallback.
+
+## Permissions
+
+- `universalhammer.use` — use the hammer (default: everyone).
+- `universalhammer.give` — give hammers (default: operators).
+- `universalhammer.admin` — reload configuration (default: operators).
+- `universalhammer.ability.<id>` — use an individual ability. `worldbreaker` defaults to operators; other abilities default to everyone but still have level unlocks.
+
+## Architecture
+
+The code is split into `ability`, `animation`, `command`, `config`, `cooldown`, `core`, `gui`, `listener`, `overcharge`, `progression`, `resourcepack`, `util`, and `weapon` packages. Bukkit API work is performed on the main thread. Delayed/repeating work is owned by a bounded `TaskRegistry`; display entities are non-persistent and capped; cooldowns and progression use player persistent data containers.
+
+See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for the GLB/Blockbench workflow and its limitations.
+
+## Building and testing
+
+```bash
+# JDK 25 and Maven required
+mvn clean verify
+python3 scripts/build_resource_pack.py
+```
+
+The unit tests cover server-independent geometry, cooldown state, progression math, and ability metadata. They do **not** prove real Paper compatibility. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
+
+## Project status and releases
+
+This repository contains source and build automation, not a published release claim. Do not upload the JAR as a finished GitHub Release until the CI build, unit tests, resource-pack validation, and a real Paper 26.3 server smoke test have passed. See `CHANGELOG.md` for the current version history.
+
+Licensed under the MIT License; see `LICENSE`.

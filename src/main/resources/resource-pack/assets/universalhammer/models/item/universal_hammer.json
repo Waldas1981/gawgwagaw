@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "particle": "universalhammer:item/universal_hammer",
+    "hammer": "universalhammer:item/universal_hammer"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 12, 9],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#hammer"}
+      }
+    },
+    {
+      "from": [3, 11, 5],
+      "to": [13, 16, 11],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#hammer"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#hammer"}
+      }
+    }
+  ],
+  "display": {
+    "gui": {"rotation": [30, 225, 0], "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.45, 0.45, 0.45]},
+    "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.45, 0.45, 0.45]},
+    "thirdperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]},
+    "thirdperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.4, 0.4, 0.4]},
+    "ground": {"scale": [0.5, 0.5, 0.5]},
+    "fixed": {"scale": [0.6, 0.6, 0.6]}
+  }
+}
