@@ -45,9 +45,11 @@ jobs:
             echo "::error::Maven failed before Surefire produced reports (likely a compilation error)"
             exit 0
           fi
-          grep -h -E "<<< (FAILURE|ERROR)|AssertionFailedError|AssertionError|expected:" "${reports[@]}" \
-            | head -n 40 \
-            | while IFS= read -r line; do echo "::error::${line}"; done
+          for report in "${reports[@]}"; do
+            if grep -q "<<< " "$report"; then
+              head -n 25 "$report" | while IFS= read -r line; do echo "::error::${line}"; done
+            fi
+          done
           grep -h "Tests run:" "${reports[@]}" | tail -n 20
       - name: Package and validate resource pack
         run: |
