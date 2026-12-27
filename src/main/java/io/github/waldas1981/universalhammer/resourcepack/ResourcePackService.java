@@ -13,9 +13,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.logging.Level;
 
-/** Exports the bundled, versioned resource pack for manual client installation. */
+/** Exports the resource-pack ZIP embedded in the plugin JAR for manual client installation. */
 public final class ResourcePackService {
-    private static final List<String> FILES = List.of(
+    private static final String EMBEDDED_PACK = "UniversalHammer-resource-pack.zip";
+    private static final List<String> REQUIRED_FILES = List.of(
             "pack.mcmeta",
             "assets/universalhammer/items/universal_hammer.json",
             "assets/universalhammer/items/universal_hammer_overcharged.json",
@@ -33,29 +34,36 @@ public final class ResourcePackService {
         this.config = config;
     }
 
+    /** Copies the embedded ZIP and unpacks it without relying on external pack files. */
     public void export() {
         if (!config.resourcePackEnabled() || !config.autoExportResourcePack()) {
             return;
         }
-        Path root = plugin.getDataFolder().toPath().resolve("resource-pack");
-        for (String relative : FILES) {
-            String resource = "resource-pack/" + relative;
-            try (InputStream input = plugin.getResource(resource)) {
+        Path dataFolder = plugin.getDataFolder().toPath();
+        Path archive = dataFolder.resolve(EMBEDDED_PACK);
+        Path root = dataFolder.resolve("resource-pack");
+        try {
+            Files.createDirectories(dataFolder);
+            try (InputStream input = plugin.getResource(EMBEDDED_PACK)) {
                 if (input == null) {
-                    plugin.getLogger().warning("Missing bundled resource-pack file: " + resource);
-                    continue;
+                    throw new IOException("Missing embedded resource: " + EMBEDDED_PACK);
                 }
-                Path destination = root.resolve(relative);
-                Files.createDirectories(destination.getParent());
-                Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException | RuntimeException exception) {
-                plugin.getLogger().log(Level.WARNING, "Could not export " + resource, exception);
+                Files.copy(input, archive, StandardCopyOption.REPLACE_EXISTING);
             }
+            int fileCount = ResourcePackArchive.extract(archive, root);
+            for (String relative : REQUIRED_FILES) {
+                if (!Files.isRegularFile(root.resolve(relative))) {
+                    throw new IOException("Embedded resource pack is missing " + relative);
+                }
+            }
+            plugin.getLogger().info("Universal Hammer resource pack exported from " + EMBEDDED_PACK
+                    + " (" + fileCount + " files) to " + root);
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING, "Could not export embedded resource pack " + EMBEDDED_PACK, exception);
         }
-        plugin.getLogger().info("Universal Hammer resource pack exported to " + root);
     }
 
-    /** Sends an explicitly configured pack; no URL is guessed or hosted by the plugin. */
+    /** Sends an explicitly configured HTTPS pack; an embedded local ZIP is not a client download URL. */
     public void send(Player player) {
         if (!config.resourcePackEnabled() || !config.sendResourcePackOnJoin()) {
             return;
@@ -73,6 +81,10 @@ public final class ResourcePackService {
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not request resource pack for " + player.getName(), exception);
         }
+    }
+
+    public File archive() {
+        return new File(plugin.getDataFolder(), EMBEDDED_PACK);
     }
 
     public File directory() {

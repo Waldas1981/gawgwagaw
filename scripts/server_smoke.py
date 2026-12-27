@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Run a disposable Paper 26.3 initialization/reload smoke test.
+"""Run a disposable Paper 26.3 startup/reload and embedded-pack export smoke test.
 
-This script intentionally tests server startup only. It does not claim to prove
-player abilities, GUI interaction, rendering, or multiplayer performance.
+This script does not claim to prove player abilities, GUI interaction, rendering,
+or multiplayer performance.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import shutil
 import subprocess
@@ -16,9 +17,20 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from zipfile import ZipFile
 
 API_URL = "https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE"
 USER_AGENT = "UniversalHammer-CI/0.1"
+EMBEDDED_PACK = "UniversalHammer-resource-pack.zip"
+REQUIRED_PACK_FILES = {
+    "pack.mcmeta",
+    "assets/universalhammer/items/universal_hammer.json",
+    "assets/universalhammer/items/universal_hammer_overcharged.json",
+    "assets/universalhammer/models/item/universal_hammer.json",
+    "assets/universalhammer/models/item/universal_hammer_overcharged.json",
+    "assets/universalhammer/textures/item/universal_hammer.png",
+    "assets/universalhammer/textures/item/universal_hammer_overcharged.png",
+}
 
 
 def request(url: str) -> urllib.request.Request:
@@ -58,6 +70,39 @@ def download_server(destination: Path) -> None:
 
 def log_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+
+
+def read_embedded_pack(plugin_jar: Path) -> bytes:
+    with ZipFile(plugin_jar) as plugin:
+        if EMBEDDED_PACK not in plugin.namelist():
+            raise RuntimeError(f"Plugin JAR does not contain {EMBEDDED_PACK}")
+        payload = plugin.read(EMBEDDED_PACK)
+    with ZipFile(io.BytesIO(payload)) as pack:
+        if pack.testzip() is not None:
+            raise RuntimeError("Embedded resource pack has a CRC failure")
+        missing = REQUIRED_PACK_FILES - set(pack.namelist())
+        if missing:
+            raise RuntimeError(f"Embedded resource pack is missing files: {sorted(missing)}")
+    return payload
+
+
+def verify_export(server_dir: Path, expected_pack: bytes) -> None:
+    data_folder = server_dir / "plugins" / "UniversalHammer"
+    archive_path = data_folder / EMBEDDED_PACK
+    root = data_folder / "resource-pack"
+    if not archive_path.is_file():
+        raise RuntimeError(f"Plugin did not export {archive_path}")
+    if archive_path.read_bytes() != expected_pack:
+        raise RuntimeError("Exported resource-pack ZIP differs from the ZIP embedded in the plugin JAR")
+    with ZipFile(archive_path) as pack:
+        files = {name for name in pack.namelist() if not name.endswith("/")}
+        for name in files:
+            destination = root / name
+            if not destination.is_file():
+                raise RuntimeError(f"Plugin did not extract {name}")
+            if destination.read_bytes() != pack.read(name):
+                raise RuntimeError(f"Extracted resource-pack file differs: {name}")
+    print(f"EMBEDDED_PACK_EXPORT_OK: {len(files)} files exported from {EMBEDDED_PACK}")
 
 
 def run_server(server_dir: Path) -> None:
@@ -106,7 +151,6 @@ def run_server(server_dir: Path) -> None:
         raise RuntimeError("Universal Hammer did not report successful enablement")
     if plugin_errors:
         raise RuntimeError("Plugin-specific server errors: " + " | ".join(plugin_errors))
-    print("SERVER_SMOKE_OK: Paper startup, plugin enablement, and /hammer reload passed")
 
 
 def main() -> int:
@@ -118,11 +162,16 @@ def main() -> int:
         raise RuntimeError(f"Plugin JAR not found: {args.plugin_jar}")
     args.server_dir.mkdir(parents=True, exist_ok=True)
     (args.server_dir / "plugins").mkdir(exist_ok=True)
+    # Do not let files from an earlier run masquerade as a successful export.
+    shutil.rmtree(args.server_dir / "plugins" / "UniversalHammer", ignore_errors=True)
     download_server(args.server_dir / "paper.jar")
     shutil.copy2(args.plugin_jar, args.server_dir / "plugins" / "UniversalHammer.jar")
     (args.server_dir / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     try:
+        expected_pack = read_embedded_pack(args.plugin_jar)
         run_server(args.server_dir)
+        verify_export(args.server_dir, expected_pack)
+        print("SERVER_SMOKE_OK: Paper startup, plugin enablement, /hammer reload, and embedded resource-pack export passed")
     except Exception as error:
         print(f"SERVER_SMOKE_FAILED: {error}", file=sys.stderr)
         log_path = args.server_dir / "server.log"

@@ -27,7 +27,10 @@ python3 scripts/convert_hammer_glb.py
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 python3 scripts/build_resource_pack.py
 python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
+python3 scripts/validate_plugin_pack.py --plugin-jar target/UniversalHammer-0.1.0.jar
 ```
+
+The Maven `prepare-package` step also creates `UniversalHammer-resource-pack.zip` inside the plugin JAR. At runtime, `ResourcePackService` copies that embedded ZIP to the plugin data folder and `ResourcePackArchive` extracts it with entry-count, size, duplicate-path, and traversal checks. The standalone ZIP remains useful for manual client installation; embedding it does not automatically send it to clients.
 
 The converter reads the GLB chunks directly, extracts the embedded PNG, and validates the source before writing output. It checks indexed triangle primitives, eight-corner axis-aligned boxes, six two-triangle faces per box, vertex normals and winding, rectangular UV islands, and Minecraft's canonical face orientation. Both glTF and Minecraft JSON use a top-left UV origin; the converter also checks the side/top/bottom orientation rather than merely copying UV bounds.
 

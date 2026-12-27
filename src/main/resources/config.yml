@@ -110,6 +110,7 @@ animations:
 
 resource-pack:
   enabled: true
+  # Extract the ZIP embedded in this plugin JAR to the plugin data folder.
   auto-export: true
   send-on-join: false
   # Optional automatic delivery. Use an HTTPS URL and the pack's SHA-1 hash.

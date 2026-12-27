@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Embedded `UniversalHammer-resource-pack.zip` in the plugin JAR and added safe runtime export/extraction to the plugin data folder.
+- Added nested-JAR validation, extraction regression tests, and Paper smoke checks for the embedded pack.
+
 ## 0.1.0 — initial development snapshot
 
 - Added Paper 26.3 / Java 25 Maven project and plugin descriptor.

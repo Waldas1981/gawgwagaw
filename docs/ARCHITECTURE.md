@@ -13,7 +13,7 @@
 - `progression.ProgressionService` persists XP, essence, tier, and selected ability in player PDC.
 - `overcharge.OverchargeService` owns temporary online-only buff state and model restoration.
 - `gui` and `command` are adapters over those services; they do not contain combat rules.
-- `resourcepack.ResourcePackService` exports the bundled pack and optionally requests an explicitly configured HTTPS pack on join.
+- `resourcepack.ResourcePackService` copies the ZIP embedded in the plugin JAR, safely extracts it with `ResourcePackArchive`, and optionally requests an explicitly configured HTTPS pack on join. A local embedded ZIP is not treated as a client download URL.
 
 ## Threading and lifetime
 
