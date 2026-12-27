@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p target
           set -o pipefail
-          mvn -B -ntp clean verify 2>&1 | tee target/uh-build.log
+          mvn -B -ntp clean verify 2>&1 | tee /tmp/uh-build.log
       - name: Publish temporary compiler diagnostics
         if: failure() && github.event_name == 'pull_request'
         env:
