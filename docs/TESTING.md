@@ -13,7 +13,7 @@ Run with `mvn clean verify`. A passing unit suite is not evidence of real server
 
 ## Current CI coverage
 
-The `verify` job regenerates the hammer model from `hammer.glb`, runs four server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite, builds and validates the resource-pack ZIP, and uploads both artifacts. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks for plugin-specific startup errors. A successful smoke job verifies **initialization and reload only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance.
+The `verify` job regenerates the hammer model from `hammer.glb`, runs four server-independent Python conversion tests, checks that generated resources are reproducible, compiles all sources with Java 25, runs the JUnit suite, builds and validates the resource-pack ZIP, and uploads both artifacts. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks for plugin-specific startup errors. A successful smoke job verifies **initialization and reload only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance. A separate `release` job runs only on manual workflow dispatch, after both jobs pass, and refuses to overwrite an existing release.
 
 ## Required Paper 26.3 integration checks
 

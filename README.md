@@ -88,6 +88,6 @@ The Java unit tests cover server-independent geometry, cooldown state, progressi
 
 ## Project status and releases
 
-This repository contains source and build automation, not a published release claim. Do not upload the JAR as a finished GitHub Release until the CI build, unit tests, resource-pack validation, and a real Paper 26.3 server smoke test have passed. See `CHANGELOG.md` for the current version history.
+This repository contains source and build automation. Development prereleases are published only by manually dispatching the **Build and test** workflow after its verification and Paper smoke jobs pass; ordinary pushes and pull requests never create releases. See `CHANGELOG.md` for the current version history and `docs/RELEASE_0.1.0.md` for the prerelease's explicit verification limits.
 
 Licensed under the MIT License; see `LICENSE`.

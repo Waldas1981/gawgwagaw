@@ -62,3 +62,47 @@ jobs:
           path: target
       - name: Run disposable Paper server smoke test
         run: python3 scripts/server_smoke.py --plugin-jar target/UniversalHammer-0.1.0.jar
+
+  # Publish only when explicitly dispatched; ordinary pushes and PRs never release.
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [verify, server-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-hammer-build
+          path: release
+      - name: Create development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jar="release/UniversalHammer-0.1.0.jar"
+          pack="release/UniversalHammer-resource-pack.zip"
+          test -f "$jar"
+          test -f "$pack"
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Release v0.1.0 already exists; refusing to overwrite it" >&2
+            exit 1
+          fi
+          (
+            cd release
+            sha256sum UniversalHammer-0.1.0.jar UniversalHammer-resource-pack.zip > SHA256SUMS.txt
+          )
+          {
+            printf '# Universal Hammer 0.1.0 development prerelease\n\n'
+            printf 'Commit: `%s`\n' "$GITHUB_SHA"
+            printf 'Verification: [CI run %s](%s/%s/actions/runs/%s)\n\n' "$GITHUB_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            cat docs/RELEASE_0.1.0.md
+          } > release/RELEASE_NOTES.md
+          gh release create v0.1.0 "$jar" "$pack" release/SHA256SUMS.txt release/RELEASE_NOTES.md \
+            --title "Universal Hammer 0.1.0 — development prerelease" \
+            --notes-file release/RELEASE_NOTES.md \
+            --prerelease \
+            --target "$GITHUB_SHA"
