@@ -1,7 +1,6 @@
 package io.github.waldas1981.universalhammer;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
-import io.github.waldas1981.universalhammer.animation.ClientVisualService;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.command.HammerCommand;
@@ -31,7 +30,6 @@ public final class UniversalHammerPlugin extends JavaPlugin {
     private ParticleService particles;
     private AnimationService animations;
     private OverchargeService overcharge;
-    private ClientVisualService clientVisuals;
     private AbilityManager abilities;
     private HammerMenu menu;
     private ResourcePackService resourcePacks;
@@ -46,20 +44,17 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         weapons = new WeaponService(this, config, messages, progression);
         cooldowns = new CooldownService(this);
         particles = new ParticleService(config);
+        animations = new AnimationService(this, config, weapons, particles, tasks);
         overcharge = new OverchargeService(this, config, weapons, tasks);
-        clientVisuals = new ClientVisualService(this, weapons, overcharge);
-        overcharge.setStateListener((player, active) -> clientVisuals.sendState(player, active));
-        clientVisuals.register();
-        animations = new AnimationService(this, config, weapons, particles, tasks, overcharge, clientVisuals);
         abilities = new AbilityManager(this, config, messages, cooldowns, progression, weapons, particles,
-                animations, tasks, overcharge, clientVisuals);
+                animations, tasks, overcharge);
         menu = new HammerMenu(this, config, messages, weapons, progression, cooldowns, abilities);
         resourcePacks = new ResourcePackService(this, config);
 
         getServer().getPluginManager().registerEvents(new WeaponListener(config, weapons, abilities, animations,
-                overcharge, progression, clientVisuals, menu::open), this);
+                overcharge, progression, menu::open), this);
         getServer().getPluginManager().registerEvents(new PlayerConnectionListener(cooldowns, progression, abilities,
-                animations, overcharge, weapons, resourcePacks, clientVisuals), this);
+                animations, overcharge, weapons, resourcePacks), this);
         getServer().getPluginManager().registerEvents(new HammerMenuListener(this, menu, progression, weapons), this);
 
         PluginCommand command = getCommand("hammer");
@@ -74,9 +69,6 @@ public final class UniversalHammerPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (clientVisuals != null) {
-            clientVisuals.close();
-        }
         if (abilities != null) {
             abilities.close();
         }

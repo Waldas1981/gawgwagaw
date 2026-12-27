@@ -1,7 +1,6 @@
 package io.github.waldas1981.universalhammer.ability;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
-import io.github.waldas1981.universalhammer.animation.ClientVisualService;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
 import io.github.waldas1981.universalhammer.ability.impl.*;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
@@ -33,14 +32,12 @@ public final class AbilityManager {
     private final AnimationService animations;
     private final TaskRegistry tasks;
     private final OverchargeService overcharge;
-    private final ClientVisualService clientVisuals;
     private final Map<AbilityId, Ability> handlers = new EnumMap<>(AbilityId.class);
     private final Map<UUID, Long> activeUntil = new HashMap<>();
 
     public AbilityManager(JavaPlugin plugin, HammerConfig config, Messages messages, CooldownService cooldowns,
                           ProgressionService progression, WeaponService weapons, ParticleService particles,
-                          AnimationService animations, TaskRegistry tasks, OverchargeService overcharge,
-                          ClientVisualService clientVisuals) {
+                          AnimationService animations, TaskRegistry tasks, OverchargeService overcharge) {
         this.plugin = plugin;
         this.config = config;
         this.messages = messages;
@@ -51,7 +48,6 @@ public final class AbilityManager {
         this.animations = animations;
         this.tasks = tasks;
         this.overcharge = overcharge;
-        this.clientVisuals = clientVisuals;
         register(AbilityId.TITAN_IMPACT, new TitanImpact());
         register(AbilityId.GRAVITY_CRUSH, new GravityCrush());
         register(AbilityId.THUNDERFALL, new Thunderfall());
@@ -112,7 +108,6 @@ public final class AbilityManager {
             animations.playCharge(player, settings.durationTicks());
             AbilityContext context = new AbilityContext(player, id, settings, config, messages, particles, animations, tasks);
             handlers.get(id).execute(context);
-            clientVisuals.sendAbility(player, id, settings, overcharge.isActive(player));
             messages.send(player, "ability-activated", Map.of("ability", messages.abilityName(id)));
             return true;
         } catch (RuntimeException exception) {
