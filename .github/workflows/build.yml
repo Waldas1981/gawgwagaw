@@ -8,12 +8,11 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,29 +23,7 @@ jobs:
           java-version: "25"
           cache: maven
       - name: Compile and run unit tests
-        run: |
-          mkdir -p target
-          set -o pipefail
-          mvn -B -ntp clean verify 2>&1 | tee /tmp/uh-build.log
-      - name: Publish temporary compiler diagnostics
-        if: failure() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo '### Temporary CI compiler diagnostics'
-            echo '```text'
-            tail -n 220 /tmp/uh-build.log
-            echo '```'
-          } > /tmp/uh-diagnostics.md
-          python3 - <<'PY'
-          import json
-          with open('/tmp/uh-diagnostics.md', encoding='utf-8') as source:
-              body = source.read()
-          with open('/tmp/uh-payload.json', 'w', encoding='utf-8') as target:
-              json.dump({'body': body}, target)
-          PY
-          gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" --method POST --input /tmp/uh-payload.json
+        run: mvn -B -ntp clean verify
       - name: Package resource pack
         run: python3 scripts/build_resource_pack.py
       - name: Upload plugin artifact
@@ -62,6 +39,7 @@ jobs:
   server-smoke:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

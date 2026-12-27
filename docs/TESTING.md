@@ -11,6 +11,10 @@ The JUnit suite covers:
 
 Run with `mvn clean verify`. A passing unit suite is not evidence of real server compatibility.
 
+## Current CI coverage
+
+The `verify` job compiles all sources with Java 25, runs the JUnit suite, builds the resource-pack ZIP, and uploads both artifacts. The dependent `server-smoke` job downloads a stable Paper 26.3 server with SHA-256 verification, installs the CI-built plugin, starts Paper, executes `/hammer reload`, and checks for plugin-specific startup errors. A successful smoke job verifies **initialization and reload only**; it does not exercise a human player, client rendering, ability hits, GUI clicks, or multiplayer performance.
+
 ## Required Paper 26.3 integration checks
 
 These are designed checks, not claims of completed results:

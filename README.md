@@ -2,7 +2,7 @@
 
 Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, ten distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
 
-> **Status:** initial implementation. Automated compilation and unit tests are configured in GitHub Actions; a real Paper server compatibility test has not yet been performed in this workspace. See `docs/TESTING.md` for the verification matrix.
+> **Status:** initial implementation. GitHub Actions compiles with Java 25, runs the unit suite, packages the resource pack, and starts a disposable Paper 26.3 server to verify plugin enablement and `/hammer reload`. Real-client rendering and multiplayer ability/performance tests remain unverified; see `docs/TESTING.md` for the verification matrix.
 
 ## Requirements
 
