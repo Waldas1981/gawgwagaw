@@ -6,8 +6,8 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.net.URI;
 import java.util.Locale;
-import java.util.logging.Level;
 
 /** Centralized configuration access with defensive parsing and safe defaults. */
 public final class HammerConfig {
@@ -117,7 +117,12 @@ public final class HammerConfig {
     }
 
     public String particleQuality() {
-        return string("performance.particle-quality", "medium", 16).toLowerCase(Locale.ROOT);
+        String quality = string("performance.particle-quality", "medium", 16).toLowerCase(Locale.ROOT);
+        if (!quality.equals("low") && !quality.equals("medium") && !quality.equals("high")) {
+            warn("performance.particle-quality", quality + " is invalid; using medium");
+            return "medium";
+        }
+        return quality;
     }
 
     public int maxActiveTasks() {
@@ -158,6 +163,41 @@ public final class HammerConfig {
 
     public boolean sendResourcePackOnJoin() {
         return bool("resource-pack.send-on-join", false);
+    }
+
+    public String resourcePackUrl() {
+        Object value = raw().get("resource-pack.url");
+        if (value == null || value.toString().isBlank()) {
+            return "";
+        }
+        String url = value.toString().trim();
+        try {
+            URI uri = URI.create(url);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+                throw new IllegalArgumentException("an absolute HTTPS URL is required");
+            }
+            return url;
+        } catch (RuntimeException exception) {
+            warn("resource-pack.url", url + " is invalid; automatic delivery is disabled");
+            return "";
+        }
+    }
+
+    public String resourcePackSha1() {
+        Object value = raw().get("resource-pack.sha1");
+        if (value == null || value.toString().isBlank()) {
+            return "";
+        }
+        String hash = value.toString().trim().toLowerCase(Locale.ROOT);
+        if (!hash.matches("[0-9a-f]{40}")) {
+            warn("resource-pack.sha1", "expected 40 hexadecimal characters; using an unchecked pack request");
+            return "";
+        }
+        return hash;
+    }
+
+    public boolean resourcePackRequired() {
+        return bool("resource-pack.required", false);
     }
 
     public boolean terrainModificationEnabled() {

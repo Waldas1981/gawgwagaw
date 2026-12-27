@@ -40,7 +40,7 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         config = new HammerConfig(this);
         messages = new Messages(this);
         tasks = new TaskRegistry(this, config.maxActiveTasks());
-        progression = new ProgressionService(this, config);
+        progression = new ProgressionService(this, config, messages);
         weapons = new WeaponService(this, config, messages, progression);
         cooldowns = new CooldownService(this);
         particles = new ParticleService(config);
@@ -54,7 +54,7 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new WeaponListener(config, weapons, abilities, animations,
                 overcharge, progression, menu::open), this);
         getServer().getPluginManager().registerEvents(new PlayerConnectionListener(cooldowns, progression, abilities,
-                animations, overcharge, weapons), this);
+                animations, overcharge, weapons, resourcePacks), this);
         getServer().getPluginManager().registerEvents(new HammerMenuListener(this, menu, progression, weapons), this);
 
         PluginCommand command = getCommand("hammer");
@@ -88,6 +88,9 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         if (progression != null) {
             progression.saveAll();
             progression.clearCache();
+        }
+        if (weapons != null) {
+            weapons.clearCache();
         }
         getLogger().info("Universal Hammer disabled; visual tasks and temporary state cleaned up.");
     }

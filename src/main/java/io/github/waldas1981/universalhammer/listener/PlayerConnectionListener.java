@@ -5,6 +5,7 @@ import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
 import io.github.waldas1981.universalhammer.overcharge.OverchargeService;
 import io.github.waldas1981.universalhammer.progression.ProgressionService;
+import io.github.waldas1981.universalhammer.resourcepack.ResourcePackService;
 import io.github.waldas1981.universalhammer.weapon.WeaponService;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,15 +22,18 @@ public final class PlayerConnectionListener implements Listener {
     private final AnimationService animations;
     private final OverchargeService overcharge;
     private final WeaponService weapons;
+    private final ResourcePackService resourcePacks;
 
     public PlayerConnectionListener(CooldownService cooldowns, ProgressionService progression, AbilityManager abilities,
-                                    AnimationService animations, OverchargeService overcharge, WeaponService weapons) {
+                                    AnimationService animations, OverchargeService overcharge, WeaponService weapons,
+                                    ResourcePackService resourcePacks) {
         this.cooldowns = cooldowns;
         this.progression = progression;
         this.abilities = abilities;
         this.animations = animations;
         this.overcharge = overcharge;
         this.weapons = weapons;
+        this.resourcePacks = resourcePacks;
     }
 
     @EventHandler
@@ -40,6 +44,7 @@ public final class PlayerConnectionListener implements Listener {
         if (weapons.isHammer(player.getInventory().getItemInMainHand())) {
             animations.startIdle(player);
         }
+        resourcePacks.send(player);
     }
 
     @EventHandler
@@ -50,6 +55,7 @@ public final class PlayerConnectionListener implements Listener {
         overcharge.unload(player);
         cooldowns.unload(player);
         progression.unload(player);
+        weapons.unload(player);
     }
 
     @EventHandler

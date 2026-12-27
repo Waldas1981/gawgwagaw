@@ -19,7 +19,7 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 4. Build the standalone pack with `python3 scripts/build_resource_pack.py`, then copy `target/UniversalHammer-resource-pack.zip` to the client's resource-pack folder or host it on the server.
 5. Enable the pack in Minecraft. The item uses the namespaced `universalhammer:universal_hammer` item model; without the pack it remains a recognizable netherite-pickaxe base item.
 
-The plugin does not automatically host or deliver a resource pack. Automatic delivery requires a server owner to configure and validate an HTTPS pack URL and client resource-pack policy; this initial version intentionally uses manual installation.
+The plugin does not host a resource pack for you. Manual installation is the default. For optional automatic delivery, host the ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy.
 
 ## Controls
 

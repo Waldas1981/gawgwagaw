@@ -111,7 +111,7 @@ public final class AbilityContext {
     public void damageInRadius(Location center, double radius, double damage, double knockback, double upward) {
         for (LivingEntity target : targets(center, radius)) {
             damage(target, damage);
-            if (knockback > 0.0) {
+            if (knockback > 0.0 && target.isValid()) {
                 knockback(target, center, knockback, upward);
             }
         }
@@ -136,7 +136,7 @@ public final class AbilityContext {
             return;
         }
         double distance = direction.length();
-        direction.normalize().multiply(Math.min(strength, distance)).setY(upward);
+        direction.normalize().multiply(Math.min(Math.max(0.0, strength), distance)).setY(upward);
         target.setVelocity(direction);
     }
 

@@ -12,8 +12,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.logging.Level;
 
 /** Creates and recognizes the persistent Universal Hammer item. */
@@ -23,6 +26,7 @@ public final class WeaponService {
     private final Messages messages;
     private final ProgressionService progression;
     private final NamespacedKey marker;
+    private final Map<UUID, Long> lastAttacks = new HashMap<>();
 
     public WeaponService(JavaPlugin plugin, HammerConfig config, Messages messages, ProgressionService progression) {
         this.plugin = plugin;
@@ -69,6 +73,26 @@ public final class WeaponService {
     public double damage(Player player) {
         double tierBonus = 1.0 + (progression.tier(player) - 1) * 0.10;
         return config.weaponDamage() * tierBonus;
+    }
+
+    /** Enforces the configured minimum interval; vanilla attack cooldown still applies. */
+    public boolean tryAttack(Player player) {
+        long now = System.nanoTime();
+        long interval = Math.max(1L, (long) (1_000_000_000.0 / config.attackSpeed()));
+        Long previous = lastAttacks.get(player.getUniqueId());
+        if (previous != null && now - previous < interval) {
+            return false;
+        }
+        lastAttacks.put(player.getUniqueId(), now);
+        return true;
+    }
+
+    public void unload(Player player) {
+        lastAttacks.remove(player.getUniqueId());
+    }
+
+    public void clearCache() {
+        lastAttacks.clear();
     }
 
     public void setOvercharged(Player player, boolean enabled) {

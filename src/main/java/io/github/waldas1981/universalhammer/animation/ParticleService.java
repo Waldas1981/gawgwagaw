@@ -5,11 +5,7 @@ import io.github.waldas1981.universalhammer.core.Geometry;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
-import org.bukkit.util.Vector;
-
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Bounded particle primitives. No block or entity mutation is performed here. */

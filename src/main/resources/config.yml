@@ -6,7 +6,7 @@ locale: en
 weapon:
   material: NETHERITE_PICKAXE
   damage: 8.0
-  attack-speed: 1.6
+  attack-speed: 1.6 # minimum attacks/second; vanilla cooldown still applies
   model: universal_hammer
   overcharged-model: universal_hammer_overcharged
   unbreakable: true
@@ -112,6 +112,10 @@ resource-pack:
   enabled: true
   auto-export: true
   send-on-join: false
+  # Optional automatic delivery. Use an HTTPS URL and the pack's SHA-1 hash.
+  url: ""
+  sha1: ""
+  required: false
 
 # Visual-only effects are always safe. No block mutation is performed by this
 # version. This switch is reserved for a future protection-checked terrain module.

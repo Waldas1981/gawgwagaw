@@ -8,7 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -29,7 +29,7 @@ public final class Messages {
         if (locale == null || !locale.matches("[A-Za-z0-9_-]{1,32}")) {
             locale = "en";
         }
-        selected = "en".equalsIgnoreCase(locale) ? english : load("messages_" + locale.toLowerCase() + ".yml");
+        selected = "en".equalsIgnoreCase(locale) ? english : load("messages_" + locale.toLowerCase(Locale.ROOT) + ".yml");
         if (selected == null) {
             selected = english;
         }

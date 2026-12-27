@@ -3,6 +3,7 @@ package io.github.waldas1981.universalhammer.progression;
 import io.github.waldas1981.universalhammer.ability.AbilityId;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.core.ProgressionMath;
+import io.github.waldas1981.universalhammer.util.Messages;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -11,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /** Persistent XP, essence, tier and selected-ability state. */
 public final class ProgressionService {
@@ -20,15 +22,17 @@ public final class ProgressionService {
 
     private final JavaPlugin plugin;
     private final HammerConfig config;
+    private final Messages messages;
     private final Map<UUID, PlayerProgress> states = new HashMap<>();
     private final NamespacedKey experienceKey;
     private final NamespacedKey essenceKey;
     private final NamespacedKey tierKey;
     private final NamespacedKey selectedAbilityKey;
 
-    public ProgressionService(JavaPlugin plugin, HammerConfig config) {
+    public ProgressionService(JavaPlugin plugin, HammerConfig config, Messages messages) {
         this.plugin = plugin;
         this.config = config;
+        this.messages = messages;
         this.experienceKey = new NamespacedKey(plugin, "progress_experience");
         this.essenceKey = new NamespacedKey(plugin, "progress_essence");
         this.tierKey = new NamespacedKey(plugin, "progress_tier");
@@ -37,11 +41,7 @@ public final class ProgressionService {
 
     public void load(Player player) {
         PlayerProgress progress = new PlayerProgress();
-        progress.experience(player.getPersistentDataContainer().getOrDefault(experienceKey, PersistentDataType.LONG, 0L));
-        progress.essence(player.getPersistentDataContainer().getOrDefault(essenceKey, PersistentDataType.LONG, 0L));
-        progress.tier(player.getPersistentDataContainer().getOrDefault(tierKey, PersistentDataType.INTEGER, 1));
-        String selected = player.getPersistentDataContainer().get(selectedAbilityKey, PersistentDataType.STRING);
-        progress.selectedAbility(AbilityId.fromString(selected));
+        loadInto(player, progress);
         states.put(player.getUniqueId(), progress);
     }
 
@@ -76,7 +76,7 @@ public final class ProgressionService {
         int oldLevel = ProgressionMath.levelForExperience(before, config.experiencePerLevel(), config.maxLevel());
         int newLevel = level(player);
         if (newLevel > oldLevel) {
-            player.sendMessage(plugin.getConfig().getString("messages.prefix", "") + "§aWeapon level increased to §e" + newLevel + "§a!");
+            messages.send(player, "level-up", Map.of("level", newLevel));
         }
     }
 
@@ -90,9 +90,11 @@ public final class ProgressionService {
     }
 
     public void selectAbility(Player player, AbilityId id) {
+        if (id == null) {
+            throw new IllegalArgumentException("id must not be null");
+        }
         PlayerProgress progress = progress(player);
         progress.selectedAbility(id);
-        player.getPersistentDataContainer().set(selectedAbilityKey, PersistentDataType.STRING, id.configKey());
         save(player);
     }
 
@@ -150,11 +152,44 @@ public final class ProgressionService {
     }
 
     private void loadInto(Player player, PlayerProgress progress) {
-        progress.experience(player.getPersistentDataContainer().getOrDefault(experienceKey, PersistentDataType.LONG, 0L));
-        progress.essence(player.getPersistentDataContainer().getOrDefault(essenceKey, PersistentDataType.LONG, 0L));
-        progress.tier(player.getPersistentDataContainer().getOrDefault(tierKey, PersistentDataType.INTEGER, 1));
-        progress.selectedAbility(AbilityId.fromString(player.getPersistentDataContainer()
-                .get(selectedAbilityKey, PersistentDataType.STRING)));
+        progress.experience(readLong(player, experienceKey, 0L));
+        progress.essence(readLong(player, essenceKey, 0L));
+        progress.tier(readInt(player, tierKey, 1));
+        progress.selectedAbility(AbilityId.fromString(readString(player, selectedAbilityKey, null)));
+    }
+
+    private long readLong(Player player, NamespacedKey key, long fallback) {
+        try {
+            Long value = player.getPersistentDataContainer().get(key, PersistentDataType.LONG);
+            return value == null ? fallback : value;
+        } catch (RuntimeException exception) {
+            warn(key, exception);
+            return fallback;
+        }
+    }
+
+    private int readInt(Player player, NamespacedKey key, int fallback) {
+        try {
+            Integer value = player.getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
+            return value == null ? fallback : value;
+        } catch (RuntimeException exception) {
+            warn(key, exception);
+            return fallback;
+        }
+    }
+
+    private String readString(Player player, NamespacedKey key, String fallback) {
+        try {
+            String value = player.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            return value == null ? fallback : value;
+        } catch (RuntimeException exception) {
+            warn(key, exception);
+            return fallback;
+        }
+    }
+
+    private void warn(NamespacedKey key, RuntimeException exception) {
+        plugin.getLogger().log(Level.WARNING, "Invalid persistent data for " + key + "; using a safe default", exception);
     }
 
     private static long saturatingAdd(long left, long right) {

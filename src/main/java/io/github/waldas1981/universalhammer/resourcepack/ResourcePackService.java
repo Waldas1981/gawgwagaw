@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer.resourcepack;
 
 import io.github.waldas1981.universalhammer.config.HammerConfig;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -25,6 +26,7 @@ public final class ResourcePackService {
 
     private final JavaPlugin plugin;
     private final HammerConfig config;
+    private boolean warnedMissingUrl;
 
     public ResourcePackService(JavaPlugin plugin, HammerConfig config) {
         this.plugin = plugin;
@@ -51,6 +53,26 @@ public final class ResourcePackService {
             }
         }
         plugin.getLogger().info("Universal Hammer resource pack exported to " + root);
+    }
+
+    /** Sends an explicitly configured pack; no URL is guessed or hosted by the plugin. */
+    public void send(Player player) {
+        if (!config.resourcePackEnabled() || !config.sendResourcePackOnJoin()) {
+            return;
+        }
+        String url = config.resourcePackUrl();
+        if (url.isEmpty()) {
+            if (!warnedMissingUrl) {
+                plugin.getLogger().warning("resource-pack.send-on-join is enabled but resource-pack.url is empty or invalid");
+                warnedMissingUrl = true;
+            }
+            return;
+        }
+        try {
+            player.setResourcePack(url, config.resourcePackSha1(), config.resourcePackRequired());
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING, "Could not request resource pack for " + player.getName(), exception);
+        }
     }
 
     public File directory() {

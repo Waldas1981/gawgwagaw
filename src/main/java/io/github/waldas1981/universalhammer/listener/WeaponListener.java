@@ -69,6 +69,10 @@ public final class WeaponListener implements Listener {
                 || !weapons.isHammer(player.getInventory().getItemInMainHand())) {
             return;
         }
+        if (!weapons.tryAttack(player)) {
+            event.setCancelled(true);
+            return;
+        }
         double damage = weapons.damage(player);
         if (overcharge.isActive(player)) {
             damage *= config.overchargeDamageMultiplier();
