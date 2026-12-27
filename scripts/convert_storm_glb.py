@@ -32,6 +32,7 @@ ITEM_RELATIVE = Path("assets/universalhammer/items/storm_hammer.json")
 TEXTURE_RELATIVE = Path("assets/universalhammer/textures/item")
 MINIMUM_THICKNESS = 0.012
 PLANARITY_EPSILON = 0.0001
+MAX_ELEMENTS = 600
 
 
 # ---------------------------------------------------------------------------
@@ -479,6 +480,8 @@ def build_model(document: dict, binary: bytes) -> tuple[dict, dict]:
     stats = collections.Counter()
 
     def add_obb(obb: dict, material: int, force: bool = False) -> None:
+        if len(elements) >= MAX_ELEMENTS:
+            raise ValueError(f"Storm conversion exceeds the {MAX_ELEMENTS}-element safety ceiling")
         points, axes, dimensions = obb["points"], obb["axes"], obb["dims"]
         if not force and world_axes(axes):
             lower = transform([min(point[axis] for point in points) for axis in range(3)])
@@ -561,6 +564,7 @@ def build_model(document: dict, binary: bytes) -> tuple[dict, dict]:
         "components": len(components),
         "source_triangles": sum(len(component["offsets"]) for component in components),
         "elements": len(elements),
+        "element_cap": MAX_ELEMENTS,
         "rotated_elements": stats["rotated"],
         "axis_aligned_elements": stats["axis_aligned"],
         "source_boxes": stats["source_boxes"],

@@ -32,6 +32,8 @@ class StormConversionTest(unittest.TestCase):
         self.assertEqual(347, len(self.components))
         self.assertEqual(18_388, self.report["source_triangles"])
         self.assertEqual(482, self.report["elements"])
+        self.assertEqual(600, self.report["element_cap"])
+        self.assertLessEqual(self.report["elements"], self.report["element_cap"])
         self.assertEqual(385, self.report["rotated_elements"])
         self.assertEqual(150, self.report["curve_segments"])
         self.assertEqual(13, self.report["materials"])
@@ -113,6 +115,15 @@ class StormConversionTest(unittest.TestCase):
         other_model, other_report = converter.build_model(self.document, self.binary)
         self.assertEqual(self.model, other_model)
         self.assertEqual(self.report, other_report)
+
+    def test_element_ceiling_fails_instead_of_growing_without_bound(self) -> None:
+        original = converter.MAX_ELEMENTS
+        converter.MAX_ELEMENTS = 1
+        try:
+            with self.assertRaisesRegex(ValueError, "safety ceiling"):
+                converter.build_model(self.document, self.binary)
+        finally:
+            converter.MAX_ELEMENTS = original
 
     def test_animation_is_not_silently_dropped(self) -> None:
         animated = copy.deepcopy(self.document)

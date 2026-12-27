@@ -81,14 +81,16 @@ def validate_model(path: Path, models: dict[Path, dict], source: Path) -> int:
             if (not isinstance(origin, list) or len(origin) != 3
                     or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in origin)):
                 raise ValueError(f"Invalid rotation origin in {path}")
-            if any(axis in rotation for axis in "xyz"):
-                if any(not isinstance(rotation[axis], (int, float)) or not math.isfinite(rotation[axis])
-                       for axis in "xyz" if axis in rotation):
-                    raise ValueError(f"Invalid multi-axis rotation in {path}")
-            elif "axis" in rotation or "angle" in rotation:
+            # As in Minecraft, legacy axis/angle takes precedence if both
+            # rotation forms are present; x/y/z values are then ignored.
+            if "axis" in rotation or "angle" in rotation:
                 if rotation.get("axis") not in ("x", "y", "z") or not isinstance(rotation.get("angle"), (int, float)) \
                         or not math.isfinite(rotation["angle"]):
                     raise ValueError(f"Invalid legacy rotation in {path}")
+            elif any(axis in rotation for axis in "xyz"):
+                if any(not isinstance(rotation[axis], (int, float)) or not math.isfinite(rotation[axis])
+                       for axis in "xyz" if axis in rotation):
+                    raise ValueError(f"Invalid multi-axis rotation in {path}")
             else:
                 raise ValueError(f"Rotation has no supported angle fields in {path}")
         faces = element.get("faces", {})
@@ -99,7 +101,8 @@ def validate_model(path: Path, models: dict[Path, dict], source: Path) -> int:
             if face_name not in FACE_NAMES or not isinstance(face, dict):
                 raise ValueError(f"Invalid face {face_name!r} in {path}")
             uv = face.get("uv")
-            if not isinstance(uv, list) or len(uv) != 4 or any(not isinstance(value, (int, float)) for value in uv):
+            if not isinstance(uv, list) or len(uv) != 4 or any(
+                    not isinstance(value, (int, float)) or not math.isfinite(value) for value in uv):
                 raise ValueError(f"Invalid UV in {path} face {face_name}")
             if any(value < 0 or value > 16 for value in uv) or uv[0] == uv[2] or uv[1] == uv[3]:
                 raise ValueError(f"UV outside the 0..16 model coordinate space in {path} face {face_name}: {uv}")
