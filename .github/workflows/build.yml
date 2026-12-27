@@ -5,6 +5,12 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Git tag for the prerelease (the plugin version remains 0.1.0)
+        required: true
+        default: v0.1.0
+        type: string
 
 permissions:
   contents: read
@@ -84,14 +90,16 @@ jobs:
       - name: Create development prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
+          tag="$RELEASE_TAG"
           jar="release/UniversalHammer-0.1.0.jar"
           pack="release/UniversalHammer-resource-pack.zip"
           test -f "$jar"
           test -f "$pack"
-          if gh release view v0.1.0 >/dev/null 2>&1; then
-            echo "Release v0.1.0 already exists; refusing to overwrite it" >&2
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite it" >&2
             exit 1
           fi
           (
@@ -104,7 +112,7 @@ jobs:
             printf 'Verification: [CI run %s](%s/%s/actions/runs/%s)\n\n' "$GITHUB_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
             cat docs/RELEASE_0.1.0.md
           } > release/RELEASE_NOTES.md
-          gh release create v0.1.0 "$jar" "$pack" release/SHA256SUMS.txt release/RELEASE_NOTES.md \
+          gh release create "$tag" "$jar" "$pack" release/SHA256SUMS.txt release/RELEASE_NOTES.md \
             --title "Universal Hammer 0.1.0 — development prerelease" \
             --notes-file release/RELEASE_NOTES.md \
             --prerelease \
