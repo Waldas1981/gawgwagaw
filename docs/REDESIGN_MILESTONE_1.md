@@ -91,7 +91,7 @@ Completed locally:
 
 Not completed locally:
 
-- Java compilation and JUnit execution could not be run in this sandbox because no Java/Maven toolchain is installed. CI must provide the Java 25 result for this exact commit.
+- Java compilation and JUnit execution could not be run in this sandbox because no Java/Maven toolchain is installed and external JDK downloads are blocked. GitHub Actions provided the Java 25 result instead (see the addendum).
 - No real Minecraft client, multiplayer server, audio audition, screenshot, or GIF demonstration was produced.
 
 ## 8. Problems discovered
@@ -114,7 +114,6 @@ Not completed locally:
 
 ## 10. What remains incomplete
 
-- Java compile/JUnit and Paper startup evidence for this commit.
 - Real-client checks: model alignment, display scaling, sound audibility/balance, missing-pack behaviour, and first-person readability.
 - Multiplayer checks: simultaneous casts, task/entity counts, tick time, and per-player cleanup.
 - Migration of the other ten handlers to distinct, fully coordinated sequences.
@@ -131,6 +130,16 @@ Not completed locally:
 - Add structured effect diagnostics (`/hammer diagnostics`) for active tasks, displays, sequence count, and recent fallbacks.
 - Tune Worldbreaker pull and falloff after real-client and multiplayer observation.
 
+## Addendum — CI verification
+
+GitHub Actions run [52120354077](https://github.com/Waldas1981/gawgwagaw/actions/runs/52120354077) at commit `1335ae2` passed `verify` (model regeneration, Python tests, Java 25 compile, JUnit suite, resource-pack validation) and `server-smoke` (disposable Paper 26.3 startup, `/hammer reload`, embedded-pack export). Getting there required three corrections, all recorded here so they are not rediscovered:
+
+1. Paper 26.3 renamed the sound category constant: `SoundCategory.PLAYER` → `SoundCategory.PLAYERS`. (The `sounds.json` category string `"player"` in the resource pack is a separate client-side namespace and is unchanged.)
+2. `WeaponSoundTest` errored with `ExceptionInInitializerError` from `org.bukkit.Sound.<clinit>`: referencing Bukkit `Sound` constants cannot initialize in a bare unit-test JVM. Vanilla fallbacks are therefore stored as sound-event keys (`minecraft:entity.generic.explode`, etc.) and played through the same string overload as the authored cues.
+3. CI now publishes Surefire failure reports as workflow annotations (`Publish unit-test failures as annotations` step), because raw job logs are not always downloadable.
+
+Real-client rendering, audio audition, multiplayer behaviour, and performance measurement remain open (see section 10).
+
 ## Quality-gate status for this milestone
 
 | Gate | Worldbreaker | Whole weapon |
@@ -142,5 +151,5 @@ Not completed locally:
 | E Responsiveness | Telegraph and impact timing defined; not measured | Unverified |
 | F Performance | One task, capped particles/targets | Needs measurement |
 | G Multiplayer | Owner-scoped cleanup implemented | Needs live test |
-| H Testing | Python/audio tests pass; Java/CI and live tests pending | Partial |
+| H Testing | Python/audio tests pass; CI Java 25 compile + JUnit + Paper smoke pass; live/client tests pending | Partial |
 | I Presentation | No screenshot/GIF yet | Incomplete |
