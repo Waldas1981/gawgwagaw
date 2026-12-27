@@ -22,6 +22,10 @@ an explicitly configured HTTPS URL.
 The item uses the namespaced item model `universalhammer:universal_hammer`. Operators receive the same
 persistent hammer with `universalhammer:universal_hammer_admin`; this is not a separate item.
 
+The optional [Fabric client mod](CLIENT_MOD.md) provides world/ability GLB-derived visuals, but it does not
+make this resource pack unnecessary for the vanilla inventory/hotbar fallback. Players without the mod
+should continue to use this pack.
+
 ## Optional automatic delivery
 
 Host the exported ZIP at an absolute HTTPS URL. Set:

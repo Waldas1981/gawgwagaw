@@ -36,7 +36,20 @@ The Maven `prepare-package` step also creates `UniversalHammer-resource-pack.zip
 
 The converter reads the GLB chunks directly, extracts the embedded PNG, and validates the source before writing output. It checks indexed triangle primitives, eight-corner axis-aligned boxes, six two-triangle faces per box, vertex normals and winding, rectangular UV islands, and Minecraft's canonical face orientation. Both glTF and Minecraft JSON use a top-left UV origin; the converter also checks the side/top/bottom orientation rather than merely copying UV bounds.
 
-The input must be a flat scene with identity node transforms and one shared embedded base-color atlas. Unsupported node hierarchies, non-box geometry, animations, skins, missing textures, and inconsistent UV mappings fail with an error instead of being silently approximated. Generated files are checked by CI with `git diff --exit-code` after regeneration.
+The resource-pack converter requires a flat scene with identity node transforms and one shared embedded base-color atlas. Unsupported node hierarchies, non-box geometry, animations, skins, missing textures, and inconsistent UV mappings fail with an error instead of being silently approximated. Generated files are checked by CI with `git diff --exit-code` after regeneration.
+
+## Fabric static-mesh conversion
+
+The companion mod uses a second, intentionally limited pipeline:
+
+```bash
+python3 scripts/prepare_fabric_assets.py
+cd fabric && ./gradlew --no-daemon build
+```
+
+`prepare_fabric_assets.py` reads the same root `hammer.glb` and writes `hammer_mesh.json` plus normal, Overcharged, and Admin PNG atlases under `fabric/src/main/resources/assets/universalhammer/`. It preserves triangle geometry, UVs, material colors, node transforms, and embedded/local PNG base-color textures. It supports triangle, strip, and fan primitives, but rejects animated/skinned assets, sparse accessors, remote textures, and non-PNG textures. The resulting mod does not include a runtime glTF/PBR engine and does not claim skeletal animation or full PBR support.
+
+The Fabric build compiles against Minecraft 26.3, Fabric Loader 0.20.1, and Fabric API 0.170.0+26.3. Its payload test decodes an independently generated Paper-byte fixture. These are compile/codec checks, not a real-client rendering test.
 
 ## What vanilla models cannot reproduce
 
@@ -48,7 +61,7 @@ The input must be a flat scene with identity node transforms and one shared embe
 
 ## Validation and release limits
 
-The automated pipeline checks geometry/UV conversion, Python regression tests, JSON parsing, local texture/model references, model bounds, PNG headers, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
+The automated pipeline checks geometry/UV conversion, Python regression tests, JSON parsing, local texture/model references, model bounds, PNG headers, ZIP contents, and the Fabric mesh/payload fixtures. The GitHub Actions workflow also compiles the Java 25 plugin and Fabric mod, runs the JUnit suites, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.
 
 These checks do **not** prove real-client rendering, missing-texture behavior in every atlas context, hand alignment, ability hits, GUI interaction, multiplayer synchronization, or performance. Those remain explicit integration checks in `docs/TESTING.md`.
 

@@ -1,15 +1,16 @@
 # Universal Hammer
 
-Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, ten distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
+Universal Hammer is an original, configurable Minecraft Java expansion for **Paper 26.3**, with an optional experimental Fabric client-model companion. It is designed as a premium weapon rather than a reskinned vanilla pickaxe: a persistent custom item, ten distinct abilities, animated display-entity effects, particles, sounds, progression, upgrades, localization, and a custom inventory.
 
-> **Status:** initial implementation. GitHub Actions compiles with Java 25, runs the unit suite, packages the resource pack, and starts a disposable Paper 26.3 server to verify plugin enablement and `/hammer reload`. Real-client rendering and multiplayer ability/performance tests remain unverified; see `docs/TESTING.md` for the verification matrix.
+> **Status:** initial implementation. GitHub Actions compiles the Paper plugin and the Minecraft 26.3 Fabric mod with Java 25, runs the unit/asset suites, packages the resource pack, and starts a disposable Paper 26.3 server to verify plugin enablement and `/hammer reload`. Real-client rendering, Paper-to-Fabric delivery, and multiplayer ability/performance tests remain unverified; see `docs/TESTING.md` for the verification matrix.
 
 ## Requirements
 
 - Paper **26.3** (the plugin descriptor declares `api-version: '26.3'`).
 - **Java 25** on the server.
 - Minecraft Java Edition **26.3** for the bundled resource pack.
-- No Vault, ProtocolLib, database, or other runtime dependency is required.
+- Optional client mod: Fabric Loader **0.20.1+**, Fabric API **0.170.0+26.3**, and `UniversalHammer-fabric-0.1.0.jar` on each modded player client.
+- No Vault, ProtocolLib, database, or other server runtime dependency is required.
 
 ## Installation
 
@@ -21,6 +22,10 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 6. The item uses the namespaced `universalhammer:universal_hammer` item model. Operators use the same persistent hammer with the `universalhammer:universal_hammer_admin` appearance.
 
 Embedding the pack does not automatically push it to clients. Paper resource-pack delivery requires a download URL, so manual installation remains the default. For optional automatic delivery, host the exported ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy. A black/magenta checker means the client is missing a texture/model; installing or enabling the matching pack is required before real-client rendering can be verified.
+
+### Optional Fabric client models
+
+The companion mod renders the supplied GLB as a static, textured world/ability model and receives small visual events from Paper on `universalhammer:ability`. Install Fabric Loader, Fabric API 26.3, and `UniversalHammer-fabric-0.1.0.jar` on each player client; the server only needs the Paper plugin. The resource pack remains the no-mod fallback for inventory/hotbar rendering and still requires client installation or acceptance. The initial converter supports static glTF geometry and PNG textures, but rejects animated/skinned assets rather than claiming skeletal animation support. See [the Fabric client guide](docs/CLIENT_MOD.md) for installation, the asset pipeline, protocol details, and verification limits.
 
 ## Controls
 
@@ -74,7 +79,7 @@ Invalid numeric values, materials, booleans, and durations fall back to safe def
 
 ## Architecture
 
-The code is split into `ability`, `animation`, `command`, `config`, `cooldown`, `core`, `gui`, `listener`, `overcharge`, `progression`, `resourcepack`, `util`, and `weapon` packages. Bukkit API work is performed on the main thread. Delayed/repeating work is owned by a bounded `TaskRegistry`; display entities are non-persistent and capped; cooldowns and progression use player persistent data containers.
+The code is split into `ability`, `animation`, `command`, `config`, `cooldown`, `core`, `gui`, `listener`, `overcharge`, `progression`, `resourcepack`, `util`, and `weapon` packages. `animation.ClientVisualService` and `ClientVisualPacket` provide the optional Paper-to-Fabric visual bridge; `fabric/` contains the separate Loom client project and generated GLB resources. Bukkit API work is performed on the main thread. Delayed/repeating work is owned by a bounded `TaskRegistry`; display entities are non-persistent and capped; cooldowns and progression use player persistent data containers.
 
 See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for the GLB conversion workflow and its limitations. The resource-pack service extracts the ZIP embedded in the plugin JAR; it does not treat a local file as a client download URL.
 
@@ -88,12 +93,14 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 python3 scripts/build_resource_pack.py
 python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
 python3 scripts/validate_plugin_pack.py --plugin-jar target/UniversalHammer-0.1.0.jar
+python3 scripts/prepare_fabric_assets.py
+cd fabric && ./gradlew --no-daemon build
 ```
 
-The Java unit tests cover server-independent geometry, cooldown state, progression math, ability metadata, and safe resource-pack extraction. The Python tests cover GLB geometry/UV validation and texture conversion. These checks do **not** prove real Paper compatibility or client rendering. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
+The Java unit tests cover server-independent geometry, cooldown state, progression math, ability metadata, safe resource-pack extraction, and the Paper visual-packet layout. The Python tests cover GLB geometry/UV validation, texture conversion, and the Fabric mesh pipeline. The Fabric Gradle build also decodes an independent Paper-byte fixture. These checks do **not** prove real Paper-to-Fabric delivery or client rendering. Server-based checks for initialization, commands, GUI clicks, ability execution, disconnects, restarts, and performance remain required; see `docs/TESTING.md`.
 
 ## Project status and releases
 
-This repository contains source and build automation. Development prereleases are published only by manually dispatching the **Build and test** workflow after its verification and Paper smoke jobs pass; ordinary pushes and pull requests never create releases. See `CHANGELOG.md` for the current version history and `docs/RELEASE_0.1.0.md` for the prerelease's explicit verification limits.
+This repository contains source and build automation. Development prereleases are published only by manually dispatching the **Build and test** workflow after its plugin verification, Fabric build, and Paper smoke jobs pass; ordinary pushes and pull requests never create releases. See `CHANGELOG.md` for the current version history and `docs/RELEASE_0.1.0.md` for the prerelease's explicit verification limits.
 
 Licensed under the MIT License; see `LICENSE`.

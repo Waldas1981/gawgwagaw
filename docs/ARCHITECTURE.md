@@ -6,7 +6,8 @@
 - `weapon.WeaponService` creates and recognizes the PDC-marked item and switches item models.
 - `ability.AbilityManager` validates activation and dispatches to ten stateless handlers in `ability.impl`.
 - `ability.AbilityContext` exposes safe targeting, damage, velocity, particles, sounds, and tracked scheduling.
-- `animation.AnimationService` owns temporary `ItemDisplay` instances and idle tasks.
+- `animation.AnimationService` owns temporary `ItemDisplay` instances and idle tasks, and emits optional client visual events.
+- `animation.ClientVisualService` broadcasts bounded visual events only to clients that registered `universalhammer:ability`; `ClientVisualPacket` defines their binary layout.
 - `animation.ParticleService` provides bounded ring, sphere, beam, and column primitives.
 - `core.TaskRegistry` owns delayed/repeating tasks, enforces a global ceiling, and supports owner cancellation.
 - `cooldown.CooldownService` caches online trackers and persists expiry timestamps in player PDC.
@@ -14,6 +15,7 @@
 - `overcharge.OverchargeService` owns temporary online-only buff state and model restoration.
 - `gui` and `command` are adapters over those services; they do not contain combat rules.
 - `resourcepack.ResourcePackService` copies the ZIP embedded in the plugin JAR, safely extracts it with `ResourcePackArchive`, and optionally requests an explicitly configured HTTPS pack on join. A local embedded ZIP is not treated as a client download URL.
+- `fabric/` is a separate Loom project. Its client renderer loads the offline GLB-derived mesh and textures; it does not receive models from the server or alter server-side ability state.
 
 ## Threading and lifetime
 

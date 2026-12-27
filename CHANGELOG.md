@@ -7,6 +7,9 @@
 - Added distinct layered visuals to all ten abilities with bounded shockwave, spiral, and radial-crack particle primitives.
 - Added operator mode: OPs unlock every enabled ability and receive a separate OP/insane model, name, lore, and idle aura on the same hammer.
 - Added a reproducible third resource-pack model/texture variant and documented manual client installation plus optional HTTPS delivery.
+- Added an experimental Minecraft 26.3 Fabric client mod with offline GLB-derived static mesh/texture assets, bounded world/ability rendering, and normal/Overcharged/OP appearances.
+- Added the Paper `universalhammer:ability` visual-event bridge, join/equip/quit synchronization, exact packet encoding tests, and a Fabric decoder fixture.
+- Added CI compilation/tests for the Fabric project; real Paper-to-Fabric delivery and client rendering remain unverified.
 
 ## 0.1.0 — initial development snapshot
 
