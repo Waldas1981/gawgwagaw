@@ -30,11 +30,11 @@ public final class SoundService {
             location.getWorld().playSound(location, sound.key().asString(), sound.category(), volume, safePitch);
             float fallbackLayer = config.fallbackSoundLayer();
             if (fallbackLayer > 0.0f) {
-                location.getWorld().playSound(location, sound.fallback(), sound.category(),
+                location.getWorld().playSound(location, sound.fallbackKey().asString(), sound.category(),
                         clampVolume(volume * fallbackLayer), safePitch);
             }
         } else {
-            location.getWorld().playSound(location, sound.fallback(), sound.category(), volume, safePitch);
+            location.getWorld().playSound(location, sound.fallbackKey().asString(), sound.category(), volume, safePitch);
         }
     }
 
@@ -50,11 +50,11 @@ public final class SoundService {
             player.playSound(location, sound.key().asString(), sound.category(), volume, safePitch);
             float fallbackLayer = config.fallbackSoundLayer();
             if (fallbackLayer > 0.0f) {
-                player.playSound(location, sound.fallback(), sound.category(),
+                player.playSound(location, sound.fallbackKey().asString(), sound.category(),
                         clampVolume(volume * fallbackLayer), safePitch);
             }
         } else {
-            player.playSound(location, sound.fallback(), sound.category(), volume, safePitch);
+            player.playSound(location, sound.fallbackKey().asString(), sound.category(), volume, safePitch);
         }
     }
 

@@ -27,8 +27,10 @@ class WeaponSoundTest {
                 "universalhammer:cooldown"), keys);
         for (WeaponSound sound : WeaponSound.values()) {
             assertNotNull(sound.category());
-            assertNotNull(sound.fallback());
+            assertNotNull(sound.fallbackKey());
+            assertEquals("minecraft", sound.fallbackKey().namespace());
             assertTrue(sound.key().value().matches("[a-z0-9_./-]+"));
+            assertTrue(sound.fallbackKey().value().matches("[a-z0-9_./-]+"));
         }
     }
 

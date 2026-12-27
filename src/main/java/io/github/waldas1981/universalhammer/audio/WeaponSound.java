@@ -1,31 +1,36 @@
 package io.github.waldas1981.universalhammer.audio;
 
 import net.kyori.adventure.key.Key;
-import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 
 /**
  * Original resource-pack sound cues and their closest vanilla fallbacks.
  * The fallback layer is deliberately quieter: clients without the pack still
  * receive positional feedback, while packed clients hear the authored cue first.
+ *
+ * <p>Fallbacks are stored as vanilla sound-event keys rather than
+ * {@code org.bukkit.Sound} constants. Referencing those constants is fine on a
+ * live server, but it makes this enum impossible to load in a plain unit-test
+ * JVM (Bukkit's Sound enum initialization requires a bootstrapped registry),
+ * and the string overload used for playback accepts event keys directly.</p>
  */
 public enum WeaponSound {
-    SWING("swing", SoundCategory.PLAYERS, Sound.ENTITY_PLAYER_ATTACK_SWEEP),
-    CHARGE("charge", SoundCategory.PLAYERS, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE),
-    IMPACT("impact", SoundCategory.PLAYERS, Sound.ENTITY_GENERIC_EXPLODE),
-    STORM("storm", SoundCategory.PLAYERS, Sound.ENTITY_LIGHTNING_BOLT_THUNDER),
-    ULTIMATE("ultimate", SoundCategory.AMBIENT, Sound.ENTITY_WITHER_SPAWN),
-    TRANSFORM("transform", SoundCategory.PLAYERS, Sound.BLOCK_ENCHANTMENT_TABLE_USE),
-    COOLDOWN_READY("cooldown", SoundCategory.PLAYERS, Sound.UI_BUTTON_CLICK);
+    SWING("swing", SoundCategory.PLAYERS, "entity.player.attack.sweep"),
+    CHARGE("charge", SoundCategory.PLAYERS, "block.respawn_anchor.charge"),
+    IMPACT("impact", SoundCategory.PLAYERS, "entity.generic.explode"),
+    STORM("storm", SoundCategory.PLAYERS, "entity.lightning_bolt.thunder"),
+    ULTIMATE("ultimate", SoundCategory.AMBIENT, "entity.wither.spawn"),
+    TRANSFORM("transform", SoundCategory.PLAYERS, "block.enchantment_table.use"),
+    COOLDOWN_READY("cooldown", SoundCategory.PLAYERS, "ui.button.click");
 
     private final Key key;
     private final SoundCategory category;
-    private final Sound fallback;
+    private final Key fallbackKey;
 
-    WeaponSound(String id, SoundCategory category, Sound fallback) {
+    WeaponSound(String id, SoundCategory category, String fallbackId) {
         this.key = Key.key("universalhammer", id);
         this.category = category;
-        this.fallback = fallback;
+        this.fallbackKey = Key.key("minecraft", fallbackId);
     }
 
     public Key key() {
@@ -36,7 +41,8 @@ public enum WeaponSound {
         return category;
     }
 
-    public Sound fallback() {
-        return fallback;
+    /** Vanilla sound event played underneath (or instead of) the authored cue. */
+    public Key fallbackKey() {
+        return fallbackKey;
     }
 }
