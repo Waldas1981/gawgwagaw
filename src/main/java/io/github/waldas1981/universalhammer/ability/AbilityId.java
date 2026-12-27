@@ -86,7 +86,7 @@ public enum AbilityId {
             }
         }
         // Worldbreaker is the public name; WORLD_BREAKER is the Java enum name.
-        if ("worldbreaker".equals(normalized)) {
+        if ("worldbreaker".equals(normalized) || "world_breaker".equals(normalized)) {
             return WORLD_BREAKER;
         }
         return null;
