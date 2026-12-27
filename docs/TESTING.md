@@ -36,6 +36,7 @@ These are designed checks, not claims of completed results:
 - [ ] Cooldowns, XP, essence, tier, and selected ability survive a restart.
 - [ ] GUI clicks cannot affect another player's inventory or select locked abilities.
 - [ ] Resource pack loads with no missing model/texture errors in a real client.
+- [ ] A joining player is offered the pack automatically (console shows the `Hosting Universal Hammer resource pack at ... (SHA-1 ...)` line), accepts it, and sees the custom hammer model/sounds without manual installation; remote players reach the host port and `public-host` resolves correctly.
 - [ ] Normal, Overcharged, and OP/insane models render at the intended sizes in first person, third person, GUI, ground, and item frames without clipping.
 - [ ] The storm model's angled/curved segments render at the intended size in first person, third person, GUI, and as a temporary ItemDisplay; no solid-slab fallback appears.
 - [ ] Overcharge model and damage modifier expire and restore correctly.

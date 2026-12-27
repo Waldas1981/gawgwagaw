@@ -84,6 +84,9 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         if (animations != null) {
             animations.close();
         }
+        if (resourcePacks != null) {
+            resourcePacks.close();
+        }
         if (tasks != null) {
             tasks.close();
         }

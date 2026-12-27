@@ -16,11 +16,11 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 1. Build with `mvn clean verify` using JDK 25 and Maven. The build embeds `UniversalHammer-resource-pack.zip` inside the plugin JAR.
 2. Copy only `target/UniversalHammer-0.1.0.jar` into the server's `plugins/` directory; no separate pack file is required on the server.
 3. Start the server once. With `resource-pack.auto-export: true` (the default), the plugin exports the embedded ZIP to `plugins/UniversalHammer/UniversalHammer-resource-pack.zip` and unpacks it to `plugins/UniversalHammer/resource-pack/`.
-4. Copy that exported ZIP to the client's resource-pack folder, or host it at an HTTPS URL. The standalone development pack can also be built with `python3 scripts/build_resource_pack.py`. To regenerate the supplied GLB conversions first, run `python3 scripts/convert_hammer_glb.py` and `python3 scripts/convert_storm_glb.py`; see `docs/MODEL_PIPELINE.md`.
+4. Players are offered the pack automatically on join by default (hosted by the plugin itself); manual installation and external URL hosting remain supported options. The standalone development pack can also be built with `python3 scripts/build_resource_pack.py`. To regenerate the supplied GLB conversions first, run `python3 scripts/convert_hammer_glb.py` and `python3 scripts/convert_storm_glb.py`; see `docs/MODEL_PIPELINE.md`.
 5. On the Minecraft Java client, open **Settings → Resource Packs → Open Pack Folder**, put the ZIP there, reload the list, and enable **Universal Hammer — original weapon models and textures**. Use a matching Minecraft Java Edition 26.3 client. See [the client pack guide](docs/CLIENT_RESOURCE_PACK.md) for troubleshooting.
 6. The item uses the namespaced `universalhammer:universal_hammer` item model. Operators use the same persistent hammer with the `universalhammer:universal_hammer_admin` appearance. The `storm` ability temporarily displays `universalhammer:storm_hammer`; it does not replace the persistent hammer item.
 
-Embedding the pack does not automatically push it to clients. Paper resource-pack delivery requires a download URL, so manual installation remains the default. For optional automatic delivery, host the exported ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy. A black/magenta checker means the client is missing a texture/model; installing or enabling the matching pack is required before real-client rendering can be verified.
+By default the plugin hosts the embedded pack from the server itself (built-in HTTP host on the Minecraft port + 1, or `resource-pack.host-port`) and offers it to every player on join, so no manual client installation is needed; open that port in your firewall/router. External hosting is also supported: set `resource-pack.url` (and optionally `resource-pack.sha1`; blank means the hash is computed from the embedded pack) and it takes precedence over the local host. `resource-pack.required` controls whether clients must accept it. See `docs/CLIENT_RESOURCE_PACK.md`. A black/magenta checker means the client is missing a texture/model; installing or enabling the matching pack is required before real-client rendering can be verified.
 
 ## Controls
 
@@ -77,7 +77,7 @@ Invalid numeric values, materials, booleans, and durations fall back to safe def
 
 The code is split into `ability`, `animation`, `command`, `config`, `cooldown`, `core`, `gui`, `listener`, `overcharge`, `progression`, `resourcepack`, `util`, and `weapon` packages. Bukkit API work is performed on the main thread. Delayed/repeating work is owned by a bounded `TaskRegistry`; display entities are non-persistent and capped; cooldowns and progression use player persistent data containers.
 
-See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for the GLB conversion workflow and its limitations. The resource-pack service extracts the ZIP embedded in the plugin JAR; it does not treat a local file as a client download URL.
+See `docs/ARCHITECTURE.md` for the service map and `docs/MODEL_PIPELINE.md` for the GLB conversion workflow and its limitations. The resource-pack service extracts the ZIP embedded in the plugin JAR, hosts it locally by default, and sends it to joining players.
 
 ## Building and testing
 

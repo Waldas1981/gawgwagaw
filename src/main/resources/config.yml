@@ -137,10 +137,22 @@ resource-pack:
   enabled: true
   # Extract the ZIP embedded in this plugin JAR to the plugin data folder.
   auto-export: true
-  send-on-join: false
-  # Optional automatic delivery. Use an HTTPS URL and the pack's SHA-1 hash.
+  # Offer the embedded pack to every player on join (players may decline
+  # unless required is true). Delivery uses the external url below when set,
+  # otherwise the built-in local host.
+  send-on-join: true
+  # Host the embedded pack from this server itself over HTTP. Open host-port
+  # in your firewall / router port forwarding. Restart the server after
+  # changing host-port or public-host.
+  host-local-pack: true
+  host-port: 0 # 0 = Minecraft server port + 1
+  # Public IP/domain players use to reach this server. Blank = server.properties
+  # server-ip, falling back to 127.0.0.1 (same-machine testing only). Set this
+  # to your domain/IP if remote players cannot auto-detect correctly.
+  public-host: ""
+  # Optional external hosting; when set it takes precedence over host-local-pack.
   url: ""
-  sha1: ""
+  sha1: "" # blank = computed from the embedded pack
   required: false
 
 # Visual-only effects are always safe. No block mutation is performed by this

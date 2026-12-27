@@ -208,7 +208,7 @@ public final class HammerConfig {
     }
 
     public boolean sendResourcePackOnJoin() {
-        return bool("resource-pack.send-on-join", false);
+        return bool("resource-pack.send-on-join", true);
     }
 
     public String resourcePackUrl() {
@@ -244,6 +244,21 @@ public final class HammerConfig {
 
     public boolean resourcePackRequired() {
         return bool("resource-pack.required", false);
+    }
+
+    /** Host the embedded pack from this server (built-in HTTP server) when no external URL is configured. */
+    public boolean hostLocalResourcePack() {
+        return bool("resource-pack.host-local-pack", true);
+    }
+
+    /** Port for the built-in pack host; 0 means the Minecraft server port + 1. */
+    public int resourcePackHostPort() {
+        return integer("resource-pack.host-port", 0, 0, 65535);
+    }
+
+    /** Public host/IP clients use to reach the built-in pack host; blank means auto-detect. */
+    public String resourcePackPublicHost() {
+        return string("resource-pack.public-host", "", 253);
     }
 
     public boolean terrainModificationEnabled() {

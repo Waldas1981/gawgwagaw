@@ -1,14 +1,49 @@
 # Client resource pack
 
-The plugin embeds `UniversalHammer-resource-pack.zip` in its JAR and exports it to
-`plugins/UniversalHammer/UniversalHammer-resource-pack.zip` when `resource-pack.auto-export` is enabled.
-It also unpacks the files under `plugins/UniversalHammer/resource-pack/` for inspection.
+The plugin JAR embeds `UniversalHammer-resource-pack.zip`. On startup the plugin exports it to
+`plugins/UniversalHammer/UniversalHammer-resource-pack.zip` (and unpacks it under
+`plugins/UniversalHammer/resource-pack/` for inspection) when `resource-pack.auto-export` is enabled.
 
-**A local ZIP is not a client download URL.** Paper cannot automatically push that file to a player.
-The custom model therefore requires the pack to be installed on the Minecraft client, or delivered from
-an explicitly configured HTTPS URL.
+## Automatic delivery on join (default)
 
-## Manual installation (default)
+By default the plugin hosts the embedded pack from the server itself and offers it to every player
+on join, so **no manual installation is needed**. Look for this line in the server console at startup:
+
+```
+Hosting Universal Hammer resource pack at http://127.0.0.1:25566/UniversalHammer-resource-pack.zip (SHA-1 ...)
+```
+
+Delivery resolution order:
+
+1. `resource-pack.url` when set (external hosting, see below);
+2. otherwise the built-in local HTTP host (`resource-pack.host-local-pack: true`).
+
+The local host listens on `resource-pack.host-port` (default `0` = Minecraft server port + 1, e.g.
+25566). **Open that port** in your firewall and router port forwarding, otherwise remote clients
+cannot download the pack. The SHA-1 sent to clients is computed from the exact ZIP being served.
+
+The host name in the URL is resolved from `resource-pack.public-host`, then `server.properties`
+`server-ip`, then `127.0.0.1`. If players connect remotely and the console shows `127.0.0.1`, set
+`resource-pack.public-host` to your server's public IP or domain and restart. Players may decline
+the prompt unless `resource-pack.required: true`.
+
+## Optional external hosting
+
+Host the exported ZIP at an absolute HTTPS URL instead. Set:
+
+```yaml
+resource-pack:
+  send-on-join: true
+  url: "https://example.com/UniversalHammer-resource-pack.zip"
+  sha1: "" # blank = computed from the embedded pack
+  required: false
+```
+
+Use the SHA-1 of the exact hosted file when you set one. `required: false` leaves the choice to the
+client; `true` makes acceptance mandatory according to the client's resource-pack policy. Do not put
+a local `file:` path or the plugin data-folder path in `url`.
+
+## Manual installation (fallback)
 
 1. Use a matching **Minecraft Java Edition 26.3** client.
 2. Download `UniversalHammer-resource-pack.zip` from the project's prerelease, or copy the exported ZIP
@@ -25,30 +60,17 @@ ability uses the temporary `universalhammer:storm_hammer` item model with the 13
 Its oriented cuboid segments use the multi-axis `x`/`y`/`z` rotation format introduced in Minecraft 1.21.11;
 use the matching Minecraft Java Edition 26.3 client. Older clients are not supported by this storm model.
 
-## Optional automatic delivery
-
-Host the exported ZIP at an absolute HTTPS URL. Set:
-
-```yaml
-resource-pack:
-  send-on-join: true
-  url: "https://example.com/UniversalHammer-resource-pack.zip"
-  sha1: "the-40-character-SHA-1-of-the-exact-ZIP"
-  required: false
-```
-
-Use the SHA-1 of the exact hosted file. `required: false` leaves the choice to the client; setting it to
-`true` makes acceptance mandatory according to the client's resource-pack policy. Do not put a local
-`file:` path or the plugin data-folder path in `url`.
-
 ## If the black/magenta checker remains
 
 The checker is Minecraft's missing-texture indicator. Check that:
 
-- the pack is enabled in the client's Resource Packs screen;
+- the pack is enabled in the client's Resource Packs screen (or was accepted on join);
 - the client and server are using compatible Minecraft 26.3 versions;
 - the downloaded ZIP is the current pack, not an older release;
-- the client log does not report a pack download, hash, or format error.
+- the client log does not report a pack download, hash, or format error;
+- for auto-delivery: the console shows the `Hosting Universal Hammer resource pack at ...` line, the
+  host port is reachable from the client machine (test the URL in a browser), and `public-host`
+  matches how players actually reach the server.
 
 Send the client's resource-pack status/log and the server log if it still fails. Structural ZIP/PNG/model
 validation cannot certify real-client rendering. No real-client rendering claim is made by the automated

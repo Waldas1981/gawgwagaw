@@ -1,21 +1,46 @@
 package io.github.waldas1981.universalhammer.resourcepack;
 
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
-/** Exports the resource-pack ZIP embedded in the plugin JAR for manual client installation. */
+/**
+ * Owns the resource pack embedded in the plugin JAR. The pack is exported to
+ * the data folder on startup/reload, optionally hosted from a small built-in
+ * HTTP server on this machine, and offered to players on join. Delivery
+ * resolution order:
+ *
+ * <ol>
+ *   <li>an explicitly configured {@code resource-pack.url};</li>
+ *   <li>the built-in local host ({@code resource-pack.host-local-pack}).</li>
+ * </ol>
+ *
+ * <p>The HTTP handler only reads the exported ZIP file; it never touches the
+ * Bukkit API, so it is safe on its own worker threads.</p>
+ */
 public final class ResourcePackService {
     private static final String EMBEDDED_PACK = "UniversalHammer-resource-pack.zip";
+    private static final String PACK_URL_PATH = "/" + EMBEDDED_PACK;
     private static final List<String> REQUIRED_FILES = List.of(
             "pack.mcmeta",
             "assets/universalhammer/items/universal_hammer.json",
@@ -38,7 +63,13 @@ public final class ResourcePackService {
 
     private final JavaPlugin plugin;
     private final HammerConfig config;
-    private boolean warnedMissingUrl;
+    private HttpServer httpServer;
+    private ExecutorService httpExecutor;
+    private String cachedSha1;
+    private boolean warnedMissingArchive;
+    private boolean warnedMissingHost;
+    private boolean warnedNoDelivery;
+    private boolean warnedBindFailed;
 
     public ResourcePackService(JavaPlugin plugin, HammerConfig config) {
         this.plugin = plugin;
@@ -61,6 +92,7 @@ public final class ResourcePackService {
                 }
                 Files.copy(input, archive, StandardCopyOption.REPLACE_EXISTING);
             }
+            cachedSha1 = null;
             int fileCount = ResourcePackArchive.extract(archive, root);
             for (String relative : REQUIRED_FILES) {
                 if (!Files.isRegularFile(root.resolve(relative))) {
@@ -69,36 +101,234 @@ public final class ResourcePackService {
             }
             plugin.getLogger().info("Universal Hammer resource pack exported from " + EMBEDDED_PACK
                     + " (" + fileCount + " files) to " + root);
+            prepareHost();
         } catch (IOException | RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not export embedded resource pack " + EMBEDDED_PACK, exception);
         }
     }
 
-    /** Sends an explicitly configured HTTPS pack; an embedded local ZIP is not a client download URL. */
+    /**
+     * Offers the pack to a joining player. An external {@code resource-pack.url}
+     * wins; otherwise the built-in local host is used. When no SHA-1 is
+     * configured it is computed from the exact embedded ZIP being served.
+     */
     public void send(Player player) {
-        if (!config.resourcePackEnabled() || !config.sendResourcePackOnJoin()) {
+        if (player == null || !config.resourcePackEnabled() || !config.sendResourcePackOnJoin()) {
             return;
         }
         String url = config.resourcePackUrl();
+        String hash = config.resourcePackSha1();
         if (url.isEmpty()) {
-            if (!warnedMissingUrl) {
-                plugin.getLogger().warning("resource-pack.send-on-join is enabled but resource-pack.url is empty or invalid");
-                warnedMissingUrl = true;
+            if (!config.hostLocalResourcePack()) {
+                warnNoDeliveryOnce();
+                return;
             }
-            return;
+            if (!prepareHost()) {
+                return;
+            }
+            url = packUrl(resolvePublicHost(), httpServer.getAddress().getPort());
+            if (hash.isEmpty()) {
+                hash = packSha1();
+            }
+        } else if (hash.isEmpty()) {
+            // An external URL is assumed to serve this exact embedded pack.
+            hash = packSha1();
         }
         try {
-            player.setResourcePack(url, config.resourcePackSha1(), config.resourcePackRequired());
+            player.setResourcePack(url, hash, config.resourcePackRequired());
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not request resource pack for " + player.getName(), exception);
         }
     }
 
+    /** Stops the built-in HTTP host. Called during plugin shutdown. */
+    public void close() {
+        if (httpServer != null) {
+            httpServer.stop(0);
+            httpServer = null;
+        }
+        if (httpExecutor != null) {
+            httpExecutor.shutdownNow();
+            httpExecutor = null;
+        }
+    }
+
     public File archive() {
-        return new File(plugin.getDataFolder(), EMBEDDED_PACK);
+        return archivePath().toFile();
     }
 
     public File directory() {
         return new File(plugin.getDataFolder(), "resource-pack");
+    }
+
+    private Path archivePath() {
+        return plugin.getDataFolder().toPath().resolve(EMBEDDED_PACK);
+    }
+
+    private boolean ensureArchive() {
+        if (Files.isRegularFile(archivePath())) {
+            return true;
+        }
+        export();
+        return Files.isRegularFile(archivePath());
+    }
+
+    /**
+     * Starts the built-in HTTP host when local delivery applies. Idempotent:
+     * safe to call from export (startup/reload) and from the join path.
+     */
+    private boolean prepareHost() {
+        if (httpServer != null) {
+            return true;
+        }
+        if (!config.resourcePackEnabled() || !config.sendResourcePackOnJoin()
+                || !config.hostLocalResourcePack() || !config.resourcePackUrl().isEmpty()) {
+            return false;
+        }
+        if (!ensureArchive()) {
+            warnMissingArchiveOnce();
+            return false;
+        }
+        return startHost();
+    }
+
+    private boolean startHost() {
+        int port = resolveHostPort(config.resourcePackHostPort(), Bukkit.getServer().getPort());
+        try {
+            httpServer = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
+        } catch (IOException exception) {
+            httpServer = null;
+            if (!warnedBindFailed) {
+                warnedBindFailed = true;
+                plugin.getLogger().warning("Could not start the built-in resource-pack host on port " + port
+                        + ": " + exception.getMessage()
+                        + ". Choose a free resource-pack.host-port or set resource-pack.url.");
+            }
+            return false;
+        }
+        httpExecutor = Executors.newCachedThreadPool(runnable -> {
+            Thread thread = new Thread(runnable, "UniversalHammer-PackHost");
+            thread.setDaemon(true);
+            return thread;
+        });
+        httpServer.setExecutor(httpExecutor);
+        httpServer.createContext(PACK_URL_PATH, this::servePack);
+        httpServer.createContext("/", exchange -> respondText(exchange, 404,
+                "Universal Hammer resource pack host. The pack is available at " + PACK_URL_PATH + ".\n"));
+        httpServer.start();
+        int actualPort = httpServer.getAddress().getPort();
+        plugin.getLogger().info("Hosting Universal Hammer resource pack at "
+                + packUrl(resolvePublicHost(), actualPort) + " (SHA-1 " + packSha1() + ")");
+        return true;
+    }
+
+    private void servePack(HttpExchange exchange) throws IOException {
+        Path archive = archivePath();
+        if (!Files.isRegularFile(archive)) {
+            respondText(exchange, 404, "Resource pack not available.\n");
+            return;
+        }
+        // Read per request so /hammer reload (which re-exports the ZIP) takes
+        // effect without restarting the host. The file is small (~90 KiB).
+        byte[] bytes = Files.readAllBytes(archive);
+        exchange.getResponseHeaders().set("Content-Type", "application/zip");
+        exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private void respondText(HttpExchange exchange, int status, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private String resolvePublicHost() {
+        String configured = config.resourcePackPublicHost().trim();
+        if (!configured.isEmpty()) {
+            return configured;
+        }
+        String serverIp = Bukkit.getServer().getIp();
+        if (serverIp != null && !serverIp.isBlank()) {
+            return serverIp.trim();
+        }
+        if (!warnedMissingHost) {
+            warnedMissingHost = true;
+            plugin.getLogger().warning("resource-pack.public-host is empty and server.properties server-ip is unset; "
+                    + "clients will be given 127.0.0.1. Set resource-pack.public-host to your server's public IP/domain "
+                    + "if players connect remotely.");
+        }
+        return "127.0.0.1";
+    }
+
+    private String packSha1() {
+        if (cachedSha1 != null) {
+            return cachedSha1;
+        }
+        Path archive = archivePath();
+        if (Files.isRegularFile(archive)) {
+            try {
+                cachedSha1 = sha1Hex(archive);
+            } catch (IOException exception) {
+                plugin.getLogger().log(Level.WARNING, "Could not hash the embedded resource pack", exception);
+            }
+        }
+        return cachedSha1 == null ? "" : cachedSha1;
+    }
+
+    private void warnMissingArchiveOnce() {
+        if (!warnedMissingArchive) {
+            warnedMissingArchive = true;
+            plugin.getLogger().warning("The embedded resource pack ZIP is missing and could not be re-exported; "
+                    + "enable resource-pack.auto-export so the pack can be hosted and sent on join.");
+        }
+    }
+
+    private void warnNoDeliveryOnce() {
+        if (!warnedNoDelivery) {
+            warnedNoDelivery = true;
+            plugin.getLogger().warning("resource-pack.send-on-join is enabled but neither resource-pack.url "
+                    + "nor resource-pack.host-local-pack is configured; set one of them or install the pack manually.");
+        }
+    }
+
+    /** Lowercase hex SHA-1 of a file, streamed. */
+    static String sha1Hex(Path file) throws IOException {
+        MessageDigest digest = newSha1();
+        try (InputStream input = Files.newInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest());
+    }
+
+    /** Configured port wins; otherwise the Minecraft port + 1 (clamped). */
+    static int resolveHostPort(int configuredPort, int serverPort) {
+        if (configuredPort > 0) {
+            return configuredPort;
+        }
+        return Math.min(65535, Math.max(1, serverPort + 1));
+    }
+
+    /** Builds the client download URL, bracketing IPv6 literals. */
+    static String packUrl(String host, int port) {
+        String safeHost = host.contains(":") && !host.startsWith("[") ? "[" + host + "]" : host;
+        return "http://" + safeHost + ":" + port + PACK_URL_PATH;
+    }
+
+    private static MessageDigest newSha1() {
+        try {
+            return MessageDigest.getInstance("SHA-1");
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-1 digest is unavailable", exception);
+        }
     }
 }
