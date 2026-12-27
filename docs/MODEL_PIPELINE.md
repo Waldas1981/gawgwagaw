@@ -77,6 +77,16 @@ The storm tests check source counts, ribbon-station segmentation, deterministic 
 
 `scripts/generate_audio.py` deterministically synthesizes seven original mono OGG Vorbis cues (swing, charge, impact, storm, ultimate, transform, cooldown) into `assets/universalhammer/sounds/`. It uses no recorded samples or third-party audio. Regeneration requires the pinned packages in `scripts/requirements-audio.txt`; the generated OGG files are committed so normal CI builds do not need audio packages. `assets/universalhammer/sounds.json` maps those files to `universalhammer:*` sound events, and `scripts/validate_resource_pack.py` checks the manifest, referenced paths, and OGG Vorbis headers.
 
+## Model previews
+
+`scripts/render_model_preview.py` renders isometric previews of the packed item models (normal, Overcharged, Admin/OP, Storm) from the actual model JSON + textures, applying element rotations and canonical face UV orientation. It requires Pillow (`pip install pillow`) and is an offline inspection tool:
+
+```bash
+PYTHONPATH=.tools/preview-python python3 scripts/render_model_preview.py --output preview-hammer.png
+```
+
+A committed example is at `docs/previews/hammer-variants.png`. Previews approximate the client (no hand/display transforms or game lighting), so they complement — not replace — real-client checks.
+
 ## Validation and release limits
 
 The automated pipeline checks geometry/UV conversion, storm segmentation and rotation math, normal/Overcharged/OP/storm display-scale regressions, Python regression tests, JSON parsing, local texture/model references, model bounds, display-scale bounds and rotation fields, PNG headers, sound-event references, and ZIP contents. The GitHub Actions workflow also compiles the Java 25 plugin, runs the JUnit suite, and starts a disposable Paper 26.3 server for initialization/reload smoke testing.

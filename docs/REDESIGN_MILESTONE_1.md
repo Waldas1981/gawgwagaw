@@ -149,6 +149,7 @@ Follow-up (`0704add`, CI run [52121270659](https://github.com/Waldas1981/gawgwag
 - The console logs `Hosting Universal Hammer resource pack at http://<host>:<port>/UniversalHammer-resource-pack.zip (SHA-1 ...)` at startup. Remote players need that host port reachable and `resource-pack.public-host` set correctly when auto-detection (config → `server-ip` → `127.0.0.1`) does not match how they connect.
 - New server-independent tests cover SHA-1 vectors, host-port resolution, and IPv6 URL bracketing (`ResourcePackServiceTest`).
 - Still unverified: an actual client joining and loading the pack end-to-end (the smoke job has no client), and remote reachability behind NAT/port-forwarding.
+- Visual presentation evidence: `scripts/render_model_preview.py` renders the packed models offline (parent inheritance, element rotations, canonical face UVs); committed previews are at `docs/previews/hammer-variants.png` (normal, Overcharged, Admin/OP, Storm). Real-client screenshots remain the final Gate I check.
 
 ## Quality-gate status for this milestone
 
