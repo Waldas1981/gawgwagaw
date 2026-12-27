@@ -36,6 +36,19 @@ jobs:
           git diff --exit-code -- src/main/resources/resource-pack
       - name: Compile and run unit tests
         run: mvn -B -ntp clean verify
+      - name: Publish unit-test failures as annotations
+        if: failure()
+        run: |
+          shopt -s nullglob
+          reports=(target/surefire-reports/*.txt)
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "::error::Maven failed before Surefire produced reports (likely a compilation error)"
+            exit 0
+          fi
+          grep -h -E "<<< (FAILURE|ERROR)|AssertionFailedError|AssertionError|expected:" "${reports[@]}" \
+            | head -n 40 \
+            | while IFS= read -r line; do echo "::error::${line}"; done
+          grep -h "Tests run:" "${reports[@]}" | tail -n 20
       - name: Package and validate resource pack
         run: |
           python3 scripts/build_resource_pack.py

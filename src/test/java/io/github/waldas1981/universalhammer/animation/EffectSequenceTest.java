@@ -12,14 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EffectSequenceTest {
     @Test
     void easingIsBoundedAndHasIntentionalMidpoints() {
-        assertEquals(0.0, Easing.easeInOutCubic(-1.0));
-        assertEquals(1.0, Easing.easeInOutCubic(2.0));
+        assertEquals(0.0, Easing.easeInOutCubic(-1.0), 0.0);
+        assertEquals(1.0, Easing.easeInOutCubic(2.0), 0.0);
         assertEquals(0.5, Easing.easeInOutCubic(0.5), 1.0e-9);
         assertEquals(1.0, Easing.pulse(0.5), 1.0e-9);
         assertEquals(0.0, Easing.pulse(0.0), 1.0e-9);
         assertEquals(0.0, Easing.pulse(1.0), 1.0e-9);
         assertEquals(7.5, Easing.lerp(5.0, 10.0, 0.5), 1.0e-9);
-        assertEquals(0.0, Easing.clamp01(Double.NaN));
+        assertEquals(0.0, Easing.clamp01(Double.NaN), 0.0);
     }
 
     @Test

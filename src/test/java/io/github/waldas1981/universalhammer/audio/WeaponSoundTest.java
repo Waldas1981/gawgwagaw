@@ -34,11 +34,11 @@ class WeaponSoundTest {
 
     @Test
     void volumeAndPitchAreClampedToClientSafeRanges() {
-        assertEquals(0.0f, SoundService.clampVolume(-1.0));
-        assertEquals(2.0f, SoundService.clampVolume(99.0));
-        assertEquals(0.0f, SoundService.clampVolume(Double.NaN));
-        assertEquals(0.1f, SoundService.clampPitch(0.0));
-        assertEquals(2.0f, SoundService.clampPitch(99.0));
-        assertEquals(1.0f, SoundService.clampPitch(Double.POSITIVE_INFINITY));
+        assertEquals(0.0f, SoundService.clampVolume(-1.0), 0.0f);
+        assertEquals(2.0f, SoundService.clampVolume(99.0), 0.0f);
+        assertEquals(0.0f, SoundService.clampVolume(Double.NaN), 0.0f);
+        assertEquals(0.1f, SoundService.clampPitch(0.0), 0.0f);
+        assertEquals(2.0f, SoundService.clampPitch(99.0), 0.0f);
+        assertEquals(1.0f, SoundService.clampPitch(Double.POSITIVE_INFINITY), 0.0f);
     }
 }
