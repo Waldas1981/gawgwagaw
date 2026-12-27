@@ -17,9 +17,10 @@ Universal Hammer is an original, configurable Minecraft Java expansion for **Pap
 2. Copy only `target/UniversalHammer-0.1.0.jar` into the server's `plugins/` directory; no separate pack file is required on the server.
 3. Start the server once. With `resource-pack.auto-export: true` (the default), the plugin exports the embedded ZIP to `plugins/UniversalHammer/UniversalHammer-resource-pack.zip` and unpacks it to `plugins/UniversalHammer/resource-pack/`.
 4. Copy that exported ZIP to the client's resource-pack folder, or host it at an HTTPS URL. The standalone development pack can also be built with `python3 scripts/build_resource_pack.py`. To regenerate the supplied GLB conversion first, run `python3 scripts/convert_hammer_glb.py`; see `docs/MODEL_PIPELINE.md`.
-5. Enable the pack in Minecraft. The item uses the namespaced `universalhammer:universal_hammer` item model; without the pack it remains a recognizable netherite-pickaxe base item.
+5. On the Minecraft Java client, open **Settings → Resource Packs → Open Pack Folder**, put the ZIP there, reload the list, and enable **Universal Hammer — original weapon models and textures**. Use a matching Minecraft Java Edition 26.3 client. See [the client pack guide](docs/CLIENT_RESOURCE_PACK.md) for troubleshooting.
+6. The item uses the namespaced `universalhammer:universal_hammer` item model. Operators use the same persistent hammer with the `universalhammer:universal_hammer_admin` appearance.
 
-Embedding the pack does not automatically push it to clients. Paper resource-pack delivery requires a download URL, so manual installation remains the default. For optional automatic delivery, host the exported ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy.
+Embedding the pack does not automatically push it to clients. Paper resource-pack delivery requires a download URL, so manual installation remains the default. For optional automatic delivery, host the exported ZIP at an HTTPS URL, put that URL and its 40-character SHA-1 hash in `resource-pack.url` and `resource-pack.sha1`, then set `resource-pack.send-on-join: true`. `resource-pack.required` controls whether clients must accept it; leave delivery disabled if you do not want to manage pack hosting and client policy. A black/magenta checker means the client is missing a texture/model; installing or enabling the matching pack is required before real-client rendering can be verified.
 
 ## Controls
 
@@ -37,6 +38,10 @@ Embedding the pack does not automatically push it to clients. Paper resource-pac
 
 Ability identifiers are `titan_impact`, `gravity_crush`, `thunderfall`, `earthbreaker`, `void_collapse`, `meteor_descent`, `cyclone_smash`, `dimensional_rift`, `overcharge`, and `worldbreaker`.
 
+## Operator mode
+
+A server operator (`player.isOp()`) receives the OP/insane appearance on the same hammer and can select and activate all ten abilities, bypassing progression locks and the individual ability permission checks. Ability enable/disable settings, cooldowns, casting locks, and terrain protection still apply. The `universalhammer.admin` permission remains the management-command permission; being granted that permission without operator status does not unlock every ability.
+
 ## Abilities
 
 | Ability | Mechanic | Default cooldown |
@@ -52,11 +57,11 @@ Ability identifiers are `titan_impact`, `gravity_crush`, `thunderfall`, `earthbr
 | Overcharge | Temporary model, sound, particle, and damage empowerment | 35 s |
 | Worldbreaker | Charged ultimate sequence and large final impact | 60 s |
 
-All ability damage, cooldown, radius, unlock level, duration, and enabled state can be changed under `abilities` in `config.yml`. Terrain modification is **not implemented and is always disabled in this safe release**. Effects do not intentionally break or place blocks.
+Each ability now has a distinct layered visual sequence: charge spirals, target markers, shockwaves, radial cracks, columns, and impact bursts, with bounded particle counts and the existing display-entity animations. All ability damage, cooldown, radius, unlock level, duration, and enabled state can be changed under `abilities` in `config.yml`. Terrain modification is **not implemented and is always disabled in this safe release**. Effects do not intentionally break or place blocks.
 
 ## Configuration and localization
 
-The main file is `src/main/resources/config.yml`, installed as `plugins/UniversalHammer/config.yml`. It covers weapon damage/model selection, every ability, Overcharge, progression, particle quality, task/entity limits, animation durations, GUI rows/title, resource-pack export, and messages.
+The main file is `src/main/resources/config.yml`, installed as `plugins/UniversalHammer/config.yml`. It covers weapon damage and normal/Overcharged/operator model selection, every ability, Overcharge, progression, particle quality, task/entity limits, animation durations, GUI rows/title, resource-pack export, and messages.
 
 Invalid numeric values, materials, booleans, and durations fall back to safe defaults with a log warning instead of crashing startup. `messages_en.yml` and `messages_fr.yml` are included; set `locale: fr` for French or add another `messages_<locale>.yml` file. English is the fallback.
 
@@ -64,8 +69,8 @@ Invalid numeric values, materials, booleans, and durations fall back to safe def
 
 - `universalhammer.use` — use the hammer (default: everyone).
 - `universalhammer.give` — give hammers (default: operators).
-- `universalhammer.admin` — reload configuration (default: operators).
-- `universalhammer.ability.<id>` — use an individual ability. `worldbreaker` defaults to operators; other abilities default to everyone but still have level unlocks.
+- `universalhammer.admin` — reload and administrative commands (default: operators). Operator status, not this permission alone, triggers the all-ability OP mode.
+- `universalhammer.ability.<id>` — use an individual ability. `worldbreaker` defaults to operators; other abilities default to everyone but still have level unlocks. Operators bypass these individual checks.
 
 ## Architecture
 

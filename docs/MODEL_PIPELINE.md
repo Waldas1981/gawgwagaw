@@ -13,10 +13,12 @@ The converter produces vanilla Java cuboids rather than claiming to execute the 
 
 - `assets/universalhammer/models/item/universal_hammer.json`;
 - `assets/universalhammer/models/item/universal_hammer_overcharged.json`;
+- `assets/universalhammer/models/item/universal_hammer_admin.json` (the OP/insane variant);
 - `assets/universalhammer/textures/item/universal_hammer.png` (the extracted atlas);
-- `assets/universalhammer/textures/item/universal_hammer_overcharged.png` (a deterministic violet/blue grade with alpha preserved).
+- `assets/universalhammer/textures/item/universal_hammer_overcharged.png` (a deterministic violet/blue grade with alpha preserved);
+- `assets/universalhammer/textures/item/universal_hammer_admin.png` (a deterministic crimson/violet/gold grade with alpha preserved).
 
-The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged model inherits the normal geometry and overrides the texture variables; it is not a second animation or a skinned model.
+The normal model has 43 elements and 258 faces and uses `minecraft:block/block` as its cuboid-model parent (`item/generated` is reserved for flat layer textures). Its geometry is uniformly scaled by `16 / 1.75` so the hammer is 16 model units tall, centered on X/Z, and placed with its bottom at Y=0. The converted bounds are approximately `[2.857143, 0, 5.485714]` to `[13.142857, 16, 10.514286]`. The Overcharged and operator/Admin models inherit the normal geometry and override the texture variables; they are not second animations or skinned models. The complete pack contains three item definitions, three models, three PNG atlases, and `pack.mcmeta` (10 files).
 
 ## Reproduce the conversion
 
@@ -39,7 +41,7 @@ The input must be a flat scene with identity node transforms and one shared embe
 ## What vanilla models cannot reproduce
 
 - glTF skeletons, skins, morph targets, animation curves, and arbitrary mesh topology have no automatic vanilla item-model equivalent. This conversion is intentionally static; the GLB contains no clips to preserve.
-- PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color atlas is retained; the Overcharged color grade is an approximation, not a glTF PBR renderer.
+- PBR metallic/roughness and emissive shading are not reproduced by the vanilla JSON model. The base-color atlas is retained; the Overcharged and Admin color grades are approximations, not a glTF PBR renderer.
 - Arbitrary triangles, non-axis-aligned cuboids, and free multi-axis element rotations are not accepted by this converter. Bake or simplify such geometry in a modeling tool first.
 - Display transforms are starting points. First-person, third-person, GUI, ground, and item-frame alignment still need a real-client check.
 - The plugin's `AnimationService` and particles are separate systems. They do not play GLB animation clips.

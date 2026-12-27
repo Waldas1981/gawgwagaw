@@ -8,6 +8,7 @@ The JUnit suite covers:
 - independent cooldowns, expiry, snapshots, restoration, and invalid durations;
 - progression levels, thresholds, upgrade costs, and maximum-tier behavior;
 - all ten ability identifiers, aliases, and settings validation;
+- operator bypass rules and regular-player permission/progression enforcement;
 - resource-pack ZIP extraction, path traversal rejection, and entry/size limits.
 
 Run with `mvn clean verify`. A passing unit suite is not evidence of real server compatibility.
@@ -25,6 +26,8 @@ These are designed checks, not claims of completed results:
 - [ ] Valid and invalid configuration values fall back without startup failure.
 - [ ] Hammer recognition survives inventory moves and server restarts.
 - [ ] Each ability activates, respects cooldown/unlock/permission, and damages eligible targets.
+- [ ] OPs can select and activate every enabled ability while regular players remain restricted; disabled abilities and terrain protection remain enforced.
+- [ ] The OP appearance is applied to existing and newly given hammers and restores correctly if operator status changes.
 - [ ] Two players activate different abilities simultaneously without crossing cooldowns or task ownership.
 - [ ] Player quit, world change, and reload cancel visual tasks and remove displays.
 - [ ] Cooldowns, XP, essence, tier, and selected ability survive a restart.

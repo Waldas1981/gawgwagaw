@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer.command;
 
 import io.github.waldas1981.universalhammer.UniversalHammerPlugin;
+import io.github.waldas1981.universalhammer.ability.AbilityAccess;
 import io.github.waldas1981.universalhammer.ability.AbilityId;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
@@ -95,7 +96,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "invalid-ability");
             return true;
         }
-        if (!player.hasPermission(id.permission()) || !abilities.isEnabled(id)) {
+        if (!AbilityAccess.canSelect(player.isOp(), player.hasPermission(id.permission())) || !abilities.isEnabled(id)) {
             messages.send(sender, "no-permission");
             return true;
         }

@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer.gui;
 
 import io.github.waldas1981.universalhammer.UniversalHammerPlugin;
+import io.github.waldas1981.universalhammer.ability.AbilityAccess;
 import io.github.waldas1981.universalhammer.ability.AbilityId;
 import io.github.waldas1981.universalhammer.progression.ProgressionService;
 import io.github.waldas1981.universalhammer.util.Messages;
@@ -68,7 +69,8 @@ public final class HammerMenuListener implements Listener {
     }
 
     private void select(Player player, AbilityId id) {
-        if (!player.hasPermission(id.permission()) || !plugin.abilities().isEnabled(id)) {
+        if (!AbilityAccess.canSelect(player.isOp(), player.hasPermission(id.permission()))
+                || !plugin.abilities().isEnabled(id)) {
             messages().send(player, "no-permission");
             player.closeInventory();
             return;

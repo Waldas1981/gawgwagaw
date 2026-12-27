@@ -20,10 +20,13 @@ public final class ResourcePackService {
             "pack.mcmeta",
             "assets/universalhammer/items/universal_hammer.json",
             "assets/universalhammer/items/universal_hammer_overcharged.json",
+            "assets/universalhammer/items/universal_hammer_admin.json",
             "assets/universalhammer/models/item/universal_hammer.json",
             "assets/universalhammer/models/item/universal_hammer_overcharged.json",
+            "assets/universalhammer/models/item/universal_hammer_admin.json",
             "assets/universalhammer/textures/item/universal_hammer.png",
-            "assets/universalhammer/textures/item/universal_hammer_overcharged.png");
+            "assets/universalhammer/textures/item/universal_hammer_overcharged.png",
+            "assets/universalhammer/textures/item/universal_hammer_admin.png");
 
     private final JavaPlugin plugin;
     private final HammerConfig config;

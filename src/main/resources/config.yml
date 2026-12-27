@@ -9,6 +9,8 @@ weapon:
   attack-speed: 1.6 # minimum attacks/second; vanilla cooldown still applies
   model: universal_hammer
   overcharged-model: universal_hammer_overcharged
+  # Operators use this appearance on the same persistent hammer item.
+  admin-model: universal_hammer_admin
   unbreakable: true
 
 abilities:

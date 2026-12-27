@@ -18,7 +18,7 @@ permissions:
     description: Allows giving the Universal Hammer.
     default: op
   universalhammer.admin:
-    description: Allows reload and administrative hammer commands.
+    description: Allows reload and administrative hammer commands. Server operators also unlock every ability.
     default: op
   universalhammer.ability.titan_impact:
     description: Allows Titan Impact.

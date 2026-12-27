@@ -20,15 +20,19 @@ public final class Worldbreaker implements Ability {
             tick[0]++;
             double progress = Math.min(1.0, tick[0] / 20.0);
             context.particles().ring(impact, Particle.PORTAL, 1.0 + progress * context.settings().radius(), 40);
+            context.particles().spiral(impact, Particle.SOUL,
+                    1.0 + progress * context.settings().radius(), 8.0 * progress, 20, tick[0] * 0.3);
             context.particles().column(impact, Particle.SOUL, 8.0 * progress, 20);
             context.particles().sphere(impact.clone().add(0, 2, 0), Particle.REVERSE_PORTAL, 5, 1.0 + progress * 2.0);
             context.actionBar("§5§lWORLDBREAKER §7— " + (int) (progress * 100) + "%");
             if (tick[0] >= 20) {
                 if (reference[0] != null) reference[0].cancel();
                 context.actionBar("");
-                context.burst(impact, Particle.EXPLOSION, context.settings().radius());
-                context.particles().ring(impact, Particle.LAVA, context.settings().radius(), 64);
-                context.particles().ring(impact.clone().add(0, 1, 0), Particle.SOUL, context.settings().radius() * 0.75, 48);
+                context.particles().shockwave(impact, Particle.EXPLOSION, Particle.SOUL,
+                        context.settings().radius());
+                context.particles().ring(impact.clone().add(0, 1, 0), Particle.SOUL,
+                        context.settings().radius() * 0.75, 48);
+                context.particles().cracks(impact, Particle.LAVA, context.settings().radius(), 16);
                 context.damageInRadius(impact, context.settings().radius(), context.settings().damage(), 1.8, 0.8);
                 context.sound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.45f);
                 context.animations().playImpact(context.player());

@@ -31,6 +31,7 @@ public final class AbilityManager {
     private final ParticleService particles;
     private final AnimationService animations;
     private final TaskRegistry tasks;
+    private final OverchargeService overcharge;
     private final Map<AbilityId, Ability> handlers = new EnumMap<>(AbilityId.class);
     private final Map<UUID, Long> activeUntil = new HashMap<>();
 
@@ -46,6 +47,7 @@ public final class AbilityManager {
         this.particles = particles;
         this.animations = animations;
         this.tasks = tasks;
+        this.overcharge = overcharge;
         register(AbilityId.TITAN_IMPACT, new TitanImpact());
         register(AbilityId.GRAVITY_CRUSH, new GravityCrush());
         register(AbilityId.THUNDERFALL, new Thunderfall());
@@ -67,7 +69,10 @@ public final class AbilityManager {
             messages.send(player, "invalid-ability");
             return false;
         }
-        if (!player.hasPermission("universalhammer.use") || !player.hasPermission(id.permission())) {
+        boolean operator = player.isOp();
+        weapons.refreshAppearance(player, overcharge.isActive(player));
+        if (!AbilityAccess.canUse(operator, player.hasPermission("universalhammer.use"),
+                player.hasPermission(id.permission()))) {
             messages.send(player, "no-permission");
             return false;
         }
@@ -80,7 +85,7 @@ public final class AbilityManager {
             messages.send(player, "disabled", Map.of("ability", messages.abilityName(id)));
             return false;
         }
-        if (progression.level(player) < settings.unlockLevel()) {
+        if (!AbilityAccess.isUnlocked(operator, progression.level(player), settings.unlockLevel())) {
             messages.send(player, "locked", Map.of("ability", messages.abilityName(id), "level", settings.unlockLevel()));
             return false;
         }
@@ -115,7 +120,7 @@ public final class AbilityManager {
     }
 
     public boolean isUnlocked(Player player, AbilityId id) {
-        return progression.level(player) >= config.ability(id).unlockLevel();
+        return AbilityAccess.isUnlocked(player.isOp(), progression.level(player), config.ability(id).unlockLevel());
     }
 
     public boolean isEnabled(AbilityId id) {

@@ -64,6 +64,53 @@ public final class ParticleService {
         }
     }
 
+    /** A layered, bounded impact ring with a bright core and a softer accent. */
+    public void shockwave(Location center, Particle core, Particle accent, double radius) {
+        if (center == null || center.getWorld() == null || !Double.isFinite(radius) || radius <= 0.0) {
+            return;
+        }
+        double safeRadius = Math.min(32.0, radius);
+        ring(center, core, safeRadius, 48);
+        ring(center.clone().add(0, 0.12, 0), accent, safeRadius * 0.82, 40);
+        ring(center.clone().add(0, 0.24, 0), core, safeRadius * 0.58, 32);
+        sphere(center, accent, 12, Math.min(1.5, safeRadius * 0.35));
+    }
+
+    /** A two-turn spiral used for charge-ups, vortices, and weapon auras. */
+    public void spiral(Location center, Particle particle, double radius, double height, int segments, double phase) {
+        if (center == null || center.getWorld() == null || particle == null || segments <= 0
+                || !Double.isFinite(radius) || radius <= 0.0 || !Double.isFinite(height)) {
+            return;
+        }
+        int safeSegments = Math.max(8, Math.min(96, (int) Math.ceil(segments * qualityMultiplier)));
+        double safeRadius = Math.min(32.0, radius);
+        double safeHeight = Geometry.clamp(height, -16.0, 16.0);
+        double safePhase = Double.isFinite(phase) ? phase : 0.0;
+        for (int i = 0; i <= safeSegments; i++) {
+            double progress = (double) i / safeSegments;
+            double angle = safePhase + progress * Math.PI * 4.0;
+            double currentRadius = safeRadius * (1.0 - progress * 0.75);
+            exact(center.clone().add(Math.cos(angle) * currentRadius, safeHeight * progress,
+                    Math.sin(angle) * currentRadius), particle);
+        }
+    }
+
+    /** Visual radial fractures only; this method never changes a block. */
+    public void cracks(Location center, Particle particle, double radius, int rays) {
+        if (center == null || center.getWorld() == null || particle == null || rays <= 0
+                || !Double.isFinite(radius) || radius <= 0.0) {
+            return;
+        }
+        int safeRays = Math.max(4, Math.min(16, (int) Math.ceil(rays * qualityMultiplier)));
+        double safeRadius = Math.min(32.0, radius);
+        Location origin = center.clone().add(0, 0.05, 0);
+        for (int i = 0; i < safeRays; i++) {
+            double angle = Math.PI * 2.0 * i / safeRays;
+            Location end = center.clone().add(Math.cos(angle) * safeRadius, 0.05, Math.sin(angle) * safeRadius);
+            beam(origin, end, particle, 8);
+        }
+    }
+
     public void beam(Location start, Location end, Particle particle, int segments) {
         if (start == null || end == null || start.getWorld() == null || !start.getWorld().equals(end.getWorld())) {
             return;

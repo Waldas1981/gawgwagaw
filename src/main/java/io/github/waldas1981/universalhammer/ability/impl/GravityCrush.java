@@ -24,7 +24,10 @@ public final class GravityCrush implements Ability {
             for (var target : context.targets(center, context.settings().radius())) {
                 context.pull(target, center, 0.42, 0.04);
             }
-            context.particles().ring(center, Particle.PORTAL, Math.max(0.4, context.settings().radius() * (1.0 - progress)), 28);
+            double radius = Math.max(0.4, context.settings().radius() * (1.0 - progress));
+            context.particles().ring(center, Particle.PORTAL, radius, 28);
+            context.particles().spiral(center, Particle.REVERSE_PORTAL,
+                    Math.max(0.4, context.settings().radius() * (1.0 - progress * 0.55)), 1.4, 12, tick[0] * 0.35);
             context.particles().sphere(center, Particle.REVERSE_PORTAL, 3, 0.5 + progress);
             if (tick[0] >= 12) {
                 if (reference[0] != null) reference[0].cancel();
@@ -37,7 +40,8 @@ public final class GravityCrush implements Ability {
     }
 
     private void impact(AbilityContext context, Location center) {
-        context.burst(center, Particle.PORTAL, context.settings().radius());
+        context.particles().shockwave(center, Particle.PORTAL, Particle.REVERSE_PORTAL, context.settings().radius());
+        context.particles().column(center, Particle.PORTAL, 2.0, 12);
         context.damageInRadius(center, context.settings().radius(), context.settings().damage(), 0.65, 0.45);
         context.sound(center, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.55f);
     }

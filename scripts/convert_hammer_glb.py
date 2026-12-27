@@ -301,6 +301,21 @@ def make_models(boxes: list[dict], document: dict) -> tuple[dict, dict, dict]:
     return normal, overcharged, report
 
 
+def make_admin_model(normal: dict) -> dict:
+    """Create the OP appearance as a texture variant of the same geometry."""
+    texture_name = "universalhammer:item/universal_hammer_admin"
+    textures = {"particle": texture_name}
+    textures.update({
+        key: texture_name
+        for key in normal.get("textures", {})
+        if key.startswith("material_")
+    })
+    return {
+        "parent": "universalhammer:item/universal_hammer",
+        "textures": textures,
+    }
+
+
 def paeth(left: int, up: int, upper_left: int) -> int:
     estimate = left + up - upper_left
     left_distance = abs(estimate - left)
@@ -401,6 +416,38 @@ def tint_png(data: bytes) -> bytes:
     return encode_png(width, height, output_rows)
 
 
+def admin_tint_png(data: bytes) -> bytes:
+    """Grade the atlas into a dark crimson/violet OP palette with gold highlights."""
+    width, height, channels, rows = decode_png(data)
+    output_rows = []
+    for row in rows:
+        output = bytearray()
+        for index in range(0, len(row), channels):
+            red, green, blue = row[index : index + 3]
+            alpha = row[index + 3] if channels == 4 else 255
+            if alpha == 0:
+                output.extend((0, 0, 0, 0))
+                continue
+            luminance = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255.0
+            if luminance >= 0.72:
+                graded = (255, min(255, 180 + round(luminance * 50)), 55)
+            elif luminance >= 0.40:
+                graded = (
+                    min(255, 155 + round(red * 0.25)),
+                    min(255, 25 + round(green * 0.15)),
+                    min(255, 100 + round(blue * 0.30)),
+                )
+            else:
+                graded = (
+                    min(255, 35 + round(red * 0.25)),
+                    min(255, 8 + round(green * 0.10)),
+                    min(255, 48 + round(blue * 0.35)),
+                )
+            output.extend((*graded, alpha))
+        output_rows.append(output)
+    return encode_png(width, height, output_rows)
+
+
 def embedded_texture(document: dict, binary: bytes) -> bytes:
     images = document.get("images", [])
     if len(images) != 1 or "bufferView" not in images[0]:
@@ -423,22 +470,28 @@ def main() -> int:
     document, binary = read_glb(args.input)
     boxes = collect_boxes(document, binary)
     normal, overcharged, report = make_models(boxes, document)
+    admin = make_admin_model(normal)
     texture = embedded_texture(document, binary)
     # Validate the source before writing any output.
     decode_png(texture)
     normal_path = args.output / MODEL_RELATIVE / "universal_hammer.json"
     overcharged_path = args.output / MODEL_RELATIVE / "universal_hammer_overcharged.json"
+    admin_path = args.output / MODEL_RELATIVE / "universal_hammer_admin.json"
     texture_path = args.output / TEXTURE_RELATIVE / "universal_hammer.png"
     overcharged_texture_path = args.output / TEXTURE_RELATIVE / "universal_hammer_overcharged.png"
+    admin_texture_path = args.output / TEXTURE_RELATIVE / "universal_hammer_admin.png"
     write_json(normal_path, normal)
     write_json(overcharged_path, overcharged)
+    write_json(admin_path, admin)
     texture_path.parent.mkdir(parents=True, exist_ok=True)
     texture_path.write_bytes(texture)
     overcharged_texture_path.write_bytes(tint_png(texture))
+    admin_texture_path.write_bytes(admin_tint_png(texture))
     print(json.dumps(report, indent=2))
     print(f"Wrote {normal_path}")
     print(f"Wrote {overcharged_path}")
-    print(f"Wrote {texture_path} and {overcharged_texture_path}")
+    print(f"Wrote {admin_path}")
+    print(f"Wrote {texture_path}, {overcharged_texture_path}, and {admin_texture_path}")
     return 0
 
 

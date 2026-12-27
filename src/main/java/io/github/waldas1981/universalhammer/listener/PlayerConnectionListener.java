@@ -42,6 +42,7 @@ public final class PlayerConnectionListener implements Listener {
         cooldowns.load(player);
         progression.load(player);
         if (weapons.isHammer(player.getInventory().getItemInMainHand())) {
+            weapons.refreshAppearance(player, overcharge.isActive(player));
             animations.startIdle(player);
         }
         resourcePacks.send(player);

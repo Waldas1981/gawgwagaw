@@ -22,6 +22,8 @@ public final class Overcharge implements Ability {
         }
         context.particles().sphere(context.player().getEyeLocation(), Particle.END_ROD, 24, 1.0);
         context.particles().ring(context.player().getLocation(), Particle.ELECTRIC_SPARK, 1.5, 32);
+        context.particles().spiral(context.player().getLocation(), Particle.ELECTRIC_SPARK, 1.5, 2.2, 32, 0.0);
+        context.particles().shockwave(context.player().getLocation(), Particle.END_ROD, Particle.ELECTRIC_SPARK, 1.5);
         context.sound(context.player().getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 1.4f);
         context.actionBar("§5§lOVERCHARGED §7— attacks empowered");
     }

@@ -41,19 +41,19 @@ public final class AnimationService {
     }
 
     public void playSwing(Player player) {
-        play(player, weapons.createHammer(), AnimationKind.SWING, config.swingDurationTicks());
+        play(player, weapons.createHammer(player), AnimationKind.SWING, config.swingDurationTicks());
     }
 
     public void playEquip(Player player) {
-        play(player, weapons.createHammer(), AnimationKind.EQUIP, 12);
+        play(player, weapons.createHammer(player), AnimationKind.EQUIP, 12);
     }
 
     public void playCharge(Player player, int durationTicks) {
-        play(player, weapons.createHammer(), AnimationKind.CHARGE, Math.max(4, durationTicks));
+        play(player, weapons.createHammer(player), AnimationKind.CHARGE, Math.max(4, durationTicks));
     }
 
     public void playImpact(Player player) {
-        play(player, weapons.createHammer(), AnimationKind.IMPACT, 8);
+        play(player, weapons.createHammer(player), AnimationKind.IMPACT, 8);
     }
 
     private void play(Player player, ItemStack item, AnimationKind kind, int durationTicks) {
@@ -113,7 +113,12 @@ public final class AnimationService {
                 return;
             }
             Location center = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(0.65));
-            particles.sphere(center, Particle.END_ROD, 2, 0.22);
+            if (player.isOp()) {
+                particles.sphere(center, Particle.PORTAL, 4, 0.35);
+                particles.ring(player.getLocation().clone().add(0, 0.1, 0), Particle.FLAME, 0.9, 16);
+            } else {
+                particles.sphere(center, Particle.END_ROD, 2, 0.22);
+            }
         }, config.idleParticleIntervalTicks(), config.idleParticleIntervalTicks());
         if (task != null) {
             idleTasks.put(id, task);

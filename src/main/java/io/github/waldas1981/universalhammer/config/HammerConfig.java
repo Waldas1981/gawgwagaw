@@ -55,6 +55,10 @@ public final class HammerConfig {
         return string("weapon.overcharged-model", "universal_hammer_overcharged", 64);
     }
 
+    public String adminModel() {
+        return string("weapon.admin-model", "universal_hammer_admin", 64);
+    }
+
     public boolean weaponUnbreakable() {
         return bool("weapon.unbreakable", true);
     }

@@ -93,6 +93,7 @@ public final class WeaponListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onItemHeld(PlayerItemHeldEvent event) {
         if (weapons.isHammer(event.getPlayer().getInventory().getItem(event.getNewSlot()))) {
+            weapons.refreshAppearance(event.getPlayer(), overcharge.isActive(event.getPlayer()));
             animations.playEquip(event.getPlayer());
             animations.startIdle(event.getPlayer());
         } else {

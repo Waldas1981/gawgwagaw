@@ -32,6 +32,9 @@ class HammerConversionTest(unittest.TestCase):
         self.assertEqual(0, report["skins"])
         self.assertEqual("universalhammer:item/universal_hammer_overcharged",
                          overcharged["textures"]["material_1"])
+        admin = converter.make_admin_model(normal)
+        self.assertEqual("universalhammer:item/universal_hammer", admin["parent"])
+        self.assertEqual("universalhammer:item/universal_hammer_admin", admin["textures"]["material_1"])
 
     def test_mirrored_uv_is_rejected(self) -> None:
         points = [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
@@ -56,6 +59,12 @@ class HammerConversionTest(unittest.TestCase):
         tinted_alpha = [row[index + 3] for row in tinted_rows for index in range(0, len(row), tinted_channels)]
         self.assertEqual(source_alpha, tinted_alpha)
         self.assertNotEqual(rows, tinted_rows)
+        admin = converter.admin_tint_png(source)
+        admin_width, admin_height, admin_channels, admin_rows = converter.decode_png(admin)
+        self.assertEqual((width, height, channels), (admin_width, admin_height, admin_channels))
+        admin_alpha = [row[index + 3] for row in admin_rows for index in range(0, len(row), admin_channels)]
+        self.assertEqual(source_alpha, admin_alpha)
+        self.assertNotEqual(rows, admin_rows)
 
 
 if __name__ == "__main__":
