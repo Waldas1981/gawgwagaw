@@ -69,7 +69,6 @@
                                 <zip destfile="${project.build.outputDirectory}/UniversalHammer-resource-pack.zip"
                                      basedir="${project.basedir}/src/main/resources/resource-pack"
                                      includes="**/*"
-                                     includeEmptyDirs="false"
                                      whenempty="fail" />
                             </target>
                         </configuration>

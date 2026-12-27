@@ -28,20 +28,7 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_*.py' -v
           git diff --exit-code -- src/main/resources/resource-pack
       - name: Compile and run unit tests
-        run: |
-          set -o pipefail
-          mvn -B -ntp clean verify 2>&1 | tee /tmp/uh-build.log
-      - name: Report build diagnostics
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          import base64
-          from pathlib import Path
-          data = Path('/tmp/uh-build.log').read_bytes()
-          for offset in range(0, len(data), 2000):
-            encoded = base64.b64encode(data[offset:offset + 2000]).decode('ascii')
-            print(f'::error::UH_LOG_CHUNK:{offset}:{len(data)}:{encoded}')
-          PY
+        run: mvn -B -ntp clean verify
       - name: Package and validate resource pack
         run: |
           python3 scripts/build_resource_pack.py
