@@ -34,9 +34,13 @@ jobs:
       - name: Report build diagnostics
         if: failure()
         run: |
-          tail -n 100 /tmp/uh-build.log | while IFS= read -r line; do
-            echo "::error::$line"
-          done
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          data = Path('/tmp/uh-build.log').read_bytes()
+          encoded = base64.b64encode(data[-30000:]).decode('ascii')
+          print(f'::error::UH_LOG_BASE64:{len(data)}:{encoded}')
+          PY
       - name: Package and validate resource pack
         run: |
           python3 scripts/build_resource_pack.py
