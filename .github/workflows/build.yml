@@ -73,6 +73,8 @@ jobs:
       contents: write
       actions: read
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Download verified build artifacts
         uses: actions/download-artifact@v4
         with:
