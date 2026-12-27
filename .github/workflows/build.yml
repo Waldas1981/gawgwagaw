@@ -28,7 +28,15 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_*.py' -v
           git diff --exit-code -- src/main/resources/resource-pack
       - name: Compile and run unit tests
-        run: mvn -B -ntp clean verify
+        run: |
+          set -o pipefail
+          mvn -B -ntp clean verify 2>&1 | tee /tmp/uh-build.log
+      - name: Report build diagnostics
+        if: failure()
+        run: |
+          tail -n 100 /tmp/uh-build.log | while IFS= read -r line; do
+            echo "::error::$line"
+          done
       - name: Package and validate resource pack
         run: |
           python3 scripts/build_resource_pack.py
