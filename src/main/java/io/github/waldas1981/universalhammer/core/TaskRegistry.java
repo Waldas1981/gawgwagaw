@@ -42,9 +42,9 @@ public final class TaskRegistry {
         }
         Scheduled scheduled = new Scheduled(owner, body, repeating);
         if (repeating) {
-            scheduled.task = Bukkit.getScheduler().runTaskTimer(plugin, scheduled::run, delay, period);
+            scheduled.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> run(scheduled), delay, period);
         } else {
-            scheduled.task = Bukkit.getScheduler().runTaskLater(plugin, scheduled::run, delay);
+            scheduled.task = Bukkit.getScheduler().runTaskLater(plugin, () -> run(scheduled), delay);
         }
         track(scheduled);
         return scheduled;

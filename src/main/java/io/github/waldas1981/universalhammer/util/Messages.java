@@ -100,7 +100,7 @@ public final class Messages {
             return configuration;
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not load " + filename + "; using English fallback", exception);
-            return english.isEmpty() ? new YamlConfiguration() : english;
+            return english.getKeys(false).isEmpty() ? new YamlConfiguration() : english;
         }
     }
 }
