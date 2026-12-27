@@ -10,13 +10,13 @@ import org.bukkit.SoundCategory;
  * receive positional feedback, while packed clients hear the authored cue first.
  */
 public enum WeaponSound {
-    SWING("swing", SoundCategory.PLAYER, Sound.ENTITY_PLAYER_ATTACK_SWEEP),
-    CHARGE("charge", SoundCategory.PLAYER, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE),
-    IMPACT("impact", SoundCategory.PLAYER, Sound.ENTITY_GENERIC_EXPLODE),
-    STORM("storm", SoundCategory.PLAYER, Sound.ENTITY_LIGHTNING_BOLT_THUNDER),
+    SWING("swing", SoundCategory.PLAYERS, Sound.ENTITY_PLAYER_ATTACK_SWEEP),
+    CHARGE("charge", SoundCategory.PLAYERS, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE),
+    IMPACT("impact", SoundCategory.PLAYERS, Sound.ENTITY_GENERIC_EXPLODE),
+    STORM("storm", SoundCategory.PLAYERS, Sound.ENTITY_LIGHTNING_BOLT_THUNDER),
     ULTIMATE("ultimate", SoundCategory.AMBIENT, Sound.ENTITY_WITHER_SPAWN),
-    TRANSFORM("transform", SoundCategory.PLAYER, Sound.BLOCK_ENCHANTMENT_TABLE_USE),
-    COOLDOWN_READY("cooldown", SoundCategory.PLAYER, Sound.UI_BUTTON_CLICK);
+    TRANSFORM("transform", SoundCategory.PLAYERS, Sound.BLOCK_ENCHANTMENT_TABLE_USE),
+    COOLDOWN_READY("cooldown", SoundCategory.PLAYERS, Sound.UI_BUTTON_CLICK);
 
     private final Key key;
     private final SoundCategory category;
