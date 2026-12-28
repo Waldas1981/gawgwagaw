@@ -1,0 +1,88 @@
+{
+  "parent": "universalhammer:item/universal_hammer",
+  "textures": {
+    "particle": "universalhammer:item/universal_hammer_admin",
+    "material_1": "universalhammer:item/universal_hammer_admin",
+    "material_2": "universalhammer:item/universal_hammer_admin",
+    "material_3": "universalhammer:item/universal_hammer_admin",
+    "material_4": "universalhammer:item/universal_hammer_admin",
+    "material_5": "universalhammer:item/universal_hammer_admin",
+    "material_6": "universalhammer:item/universal_hammer_admin"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        1.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        1.125,
+        1.125,
+        1.125
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -45,
+        0
+      ],
+      "scale": [
+        1.125,
+        1.125,
+        1.125
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.975,
+        0.975,
+        0.975
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -45,
+        0
+      ],
+      "scale": [
+        0.975,
+        0.975,
+        0.975
+      ]
+    },
+    "ground": {
+      "scale": [
+        1.125,
+        1.125,
+        1.125
+      ]
+    },
+    "fixed": {
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  }
+}

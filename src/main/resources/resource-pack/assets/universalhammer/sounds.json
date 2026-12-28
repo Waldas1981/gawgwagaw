@@ -1,0 +1,66 @@
+{
+  "swing": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:swing",
+        "type": "sound"
+      }
+    ]
+  },
+  "charge": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:charge",
+        "type": "sound"
+      }
+    ]
+  },
+  "impact": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:impact",
+        "type": "sound"
+      }
+    ]
+  },
+  "storm": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:storm",
+        "type": "sound"
+      }
+    ]
+  },
+  "ultimate": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "universalhammer:ultimate",
+        "type": "sound",
+        "stream": true
+      }
+    ]
+  },
+  "transform": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:transform",
+        "type": "sound"
+      }
+    ]
+  },
+  "cooldown": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "universalhammer:cooldown",
+        "type": "sound"
+      }
+    ]
+  }
+}

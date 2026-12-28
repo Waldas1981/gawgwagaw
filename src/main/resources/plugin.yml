@@ -1,0 +1,55 @@
+name: UniversalHammer
+version: '0.1.0'
+main: io.github.waldas1981.universalhammer.UniversalHammerPlugin
+api-version: '26.3'
+author: Waldas1981
+description: A premium, configurable Universal Hammer expansion for Paper 26.3.
+website: https://github.com/Waldas1981/gawgwagaw
+commands:
+  hammer:
+    description: Open the Universal Hammer menu or manage your hammer.
+    usage: /hammer <give|ability|cooldown|upgrade|stats|pack|reload|summon>
+    aliases: [uh, universalhammer]
+permissions:
+  universalhammer.use:
+    description: Allows using the Universal Hammer.
+    default: true
+  universalhammer.give:
+    description: Allows giving the Universal Hammer.
+    default: op
+  universalhammer.admin:
+    description: Allows reload and administrative hammer commands. Server operators also unlock every ability.
+    default: op
+  universalhammer.ability.titan_impact:
+    description: Allows Titan Impact.
+    default: true
+  universalhammer.ability.gravity_crush:
+    description: Allows Gravity Crush.
+    default: true
+  universalhammer.ability.thunderfall:
+    description: Allows Thunderfall.
+    default: true
+  universalhammer.ability.storm:
+    description: Allows Storm Hammer.
+    default: true
+  universalhammer.ability.earthbreaker:
+    description: Allows Earthbreaker.
+    default: true
+  universalhammer.ability.void_collapse:
+    description: Allows Void Collapse.
+    default: true
+  universalhammer.ability.meteor_descent:
+    description: Allows Meteor Descent.
+    default: true
+  universalhammer.ability.cyclone_smash:
+    description: Allows Cyclone Smash.
+    default: true
+  universalhammer.ability.dimensional_rift:
+    description: Allows Dimensional Rift.
+    default: true
+  universalhammer.ability.overcharge:
+    description: Allows Overcharge.
+    default: true
+  universalhammer.ability.worldbreaker:
+    description: Allows Worldbreaker.
+    default: op

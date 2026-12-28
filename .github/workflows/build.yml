@@ -1,0 +1,135 @@
+name: Build and test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Git tag for the prerelease (the plugin version remains 0.1.0)
+        required: true
+        default: v0.1.0
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Regenerate and test the hammer and storm models
+        run: |
+          python3 scripts/convert_hammer_glb.py
+          python3 scripts/convert_storm_glb.py
+          python3 -m unittest discover -s scripts -p 'test_*.py' -v
+          git diff --exit-code -- src/main/resources/resource-pack
+      - name: Compile and run unit tests
+        run: mvn -B -ntp clean verify
+      - name: Publish unit-test failures as annotations
+        if: failure()
+        run: |
+          shopt -s nullglob
+          reports=(target/surefire-reports/*.txt)
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "::error::Maven failed before Surefire produced reports (likely a compilation error)"
+            exit 0
+          fi
+          for report in "${reports[@]}"; do
+            if grep -q "<<< " "$report"; then
+              head -n 25 "$report" | while IFS= read -r line; do echo "::error::${line}"; done
+            fi
+          done
+          grep -h "Tests run:" "${reports[@]}" | tail -n 20
+      - name: Package and validate resource pack
+        run: |
+          python3 scripts/build_resource_pack.py
+          python3 scripts/validate_resource_pack.py --zip target/UniversalHammer-resource-pack.zip
+          python3 scripts/validate_plugin_pack.py --plugin-jar target/UniversalHammer-0.1.0.jar
+      - name: Upload plugin artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-hammer-build
+          path: |
+            target/UniversalHammer-*.jar
+            target/UniversalHammer-resource-pack.zip
+          if-no-files-found: error
+
+  server-smoke:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Download CI build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-hammer-build
+          path: target
+      - name: Run disposable Paper server smoke test
+        run: python3 scripts/server_smoke.py --plugin-jar target/UniversalHammer-0.1.0.jar
+
+  # Publish only when explicitly dispatched; ordinary pushes and PRs never release.
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [verify, server-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-hammer-build
+          path: release
+      - name: Create development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          jar="release/UniversalHammer-0.1.0.jar"
+          pack="release/UniversalHammer-resource-pack.zip"
+          test -f "$jar"
+          test -f "$pack"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite it" >&2
+            exit 1
+          fi
+          (
+            cd release
+            sha256sum UniversalHammer-0.1.0.jar UniversalHammer-resource-pack.zip > SHA256SUMS.txt
+          )
+          {
+            printf '# Universal Hammer 0.1.0 development prerelease\n\n'
+            printf 'Commit: `%s`\n' "$GITHUB_SHA"
+            printf 'Verification: [CI run %s](%s/%s/actions/runs/%s)\n\n' "$GITHUB_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            cat docs/RELEASE_0.1.0.md
+          } > release/RELEASE_NOTES.md
+          gh release create "$tag" "$jar" "$pack" release/SHA256SUMS.txt release/RELEASE_NOTES.md \
+            --title "Universal Hammer 0.1.0 — development prerelease" \
+            --notes-file release/RELEASE_NOTES.md \
+            --prerelease \
+            --target "$GITHUB_SHA"
