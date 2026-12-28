@@ -77,9 +77,9 @@ public final class DisplaySpring {
     /** Builds the Bukkit transformation for a sampled track value. */
     public static Transformation toTransformation(TransformTrack.Value value) {
         Quaternionf rotation = new Quaternionf()
-                .rotateX(Math.toRadians(value.rx()))
-                .rotateY(Math.toRadians(value.ry()))
-                .rotateZ(Math.toRadians(value.rz()));
+                .rotateX((float) Math.toRadians(value.rx()))
+                .rotateY((float) Math.toRadians(value.ry()))
+                .rotateZ((float) Math.toRadians(value.rz()));
         return new Transformation(
                 new Vector3f((float) value.px(), (float) value.py(), (float) value.pz()),
                 rotation,
