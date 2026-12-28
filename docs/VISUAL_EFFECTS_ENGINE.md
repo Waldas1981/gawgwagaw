@@ -8,11 +8,11 @@ Universal Hammer now separates three concerns that were previously mixed into in
 
 ## Core timeline primitives
 
-- `animation.Easing` — clamped linear, cubic ease-in/out/in-out, pulse, and interpolation helpers.
+- `animation.Easing` — clamped linear, the cubic trio, and the quad/sine/quart/back/elastic/bounce in/out/in-out families adapted from GeckoLib's `EasingType` (MIT), plus pulse and interpolation helpers. Back/elastic/bounce outputs intentionally overshoot [0,1] mid-curve.
 - `animation.EffectStep` — one immutable action at an absolute tick.
 - `animation.EffectSequence` — an immutable, tick-sorted timeline. Its builder can add one-off steps or sampled frames; sampled timelines always include the exact final frame.
 - `animation.EffectSequenceEngine` — schedules a sequence using one repeating `TaskRegistry` timer. It returns `null` when the global task budget is exhausted, allowing the ability to use a safe reduced fallback. Handles can be cancelled by owner or closed with the plugin.
-- `animation.AnimationService` — owns temporary `ItemDisplay` entities and now uses the shared easing helpers for swing, equip, charge, impact, and storm transforms. Its `playTransformTrack` entry point plays a {@link TransformTrack} through {@link DisplaySpring}.
+- `animation.AnimationService` — owns temporary `ItemDisplay` entities and now uses the shared easing helpers for swing, equip, charge, impact, and storm transforms. Its `playTransformTrack` entry point plays a {@link TransformTrack} through {@link DisplaySpring}, optionally owner-only via `playTransformTrack(..., ownerOnly)` (per-player visibility).
 - `animation.TransformTrack` — a keyframed `(position, XYZ-Euler rotation, scale)` channel sampled with Blockbench datapoint semantics: every keyframe carries `pre`/`post` values, `STEP` holds the previous `post`, `LINEAR` eases between them, `SMOOTH` is uniform Catmull-Rom, and `BEZIER` uses clamped handles solved by bisection. Times are seconds. Clip loop modes (`ONCE`/`LOOP`/`HOLD`) follow Blockbench's `loop` field, wrapping playback time into `[startTime, startTime + duration)` for `LOOP`.
 - `animation.DisplaySpring` — sends a sampled value to a display as a native `Transformation` (quaternion left-rotation) with interpolation delay `0` and a small duration, and skips re-sending transforms that did not change beyond an epsilon.
 - `animation.BoneRig` — composes parent/child bone transforms into global `(position, quaternion, scale)` triples: child offset scaled then rotated by the parent, scales multiplied, rotations accumulated as quaternions. Sample one track per bone, fold down the hierarchy, and send with `DisplaySpring`.

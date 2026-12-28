@@ -47,6 +47,18 @@ own work.
   `animation/TransformTrack.java`. No BetterModel source code is copied
   verbatim; only the composition pattern is reused.
 
+## GeckoLib — by the GeckoLib contributors
+
+- Repository: GeckoLib (bernie-g/geckolib, branch `main`), MIT License,
+  Copyright (c) 2026 GeckoLib.
+- Borrowed (adapted): the easing function set and the easeOut/easeInOut
+  combinator structure from
+  `common/src/main/java/com/geckolib/animation/object/EasingType.java`
+  (quad, sine, quart, back, cosine-elastic, and adjustable-bounce
+  families) — re-expressed in `animation/Easing.java`. GeckoLib's stepped
+  easing function (which carries a separate MIT notice by Boris
+  Chumichev) was not used.
+
 Original license texts are reproduced below. In accordance with the MIT
 terms, these notices are included in all copies or substantial portions.
 
@@ -94,5 +106,32 @@ copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE SOFTWARE OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+MIT License — GeckoLib (Copyright (c) 2026 GeckoLib)
+
+MIT License
+
+Copyright (c) 2026 GeckoLib
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.

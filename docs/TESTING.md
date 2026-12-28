@@ -10,7 +10,7 @@ The JUnit suite covers:
 - all eleven ability identifiers, aliases, and settings validation;
 - operator bypass rules and regular-player permission/progression enforcement;
 - resource-pack ZIP extraction, path traversal rejection, and entry/size limits;
-- effect-timeline ordering, sampled final frames, easing bounds, and invalid timeline rejection;
+- effect-timeline ordering, sampled final frames, easing bounds/endpoints and known overshoot values for the extended families, and invalid timeline rejection;
 - keyframed transform-track sampling (STEP/LINEAR/Catmull-Rom/BEZIER datapoint semantics, time sorting, once/loop/hold clip wrapping), display-spring transform mapping/interpolation clamping, and bone-rig hierarchy composition;
 - authored sound keys, vanilla fallbacks, and volume/pitch clamping.
 

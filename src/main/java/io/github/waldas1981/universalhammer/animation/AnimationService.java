@@ -121,6 +121,17 @@ public final class AnimationService {
      * {@code durationTicks} (20 ticks/sec), after which the display is removed.
      */
     public void playTransformTrack(Player player, ItemStack item, TransformTrack track, int durationTicks) {
+        playTransformTrack(player, item, track, durationTicks, false);
+    }
+
+    /**
+     * As {@link #playTransformTrack(Player, ItemStack, TransformTrack, int)}.
+     * With {@code ownerOnly}, the display is visible only to {@code player}:
+     * hidden by default at spawn, then shown to the owner — Paper's
+     * per-player visibility pattern for personal decorations.
+     */
+    public void playTransformTrack(Player player, ItemStack item, TransformTrack track, int durationTicks,
+                                   boolean ownerOnly) {
         if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()
                 || track == null || track.isEmpty()) {
             return;
@@ -141,12 +152,18 @@ public final class AnimationService {
             entity.setGravity(false);
             entity.setInvulnerable(true);
             entity.setSilent(true);
+            if (ownerOnly) {
+                entity.setVisibleByDefault(false);
+            }
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(spring.interpolationTicks());
             entity.setTeleportDuration(2);
             entity.setTransformation(DisplaySpring.toTransformation(track.sample(0.0)));
         });
         displays.put(id, display);
+        if (ownerOnly) {
+            player.showEntity(plugin, display);
+        }
         double durationSeconds = Math.max(4, durationTicks) / 20.0;
         int[] tick = {0};
         TaskRegistry.Scheduled[] reference = new TaskRegistry.Scheduled[1];

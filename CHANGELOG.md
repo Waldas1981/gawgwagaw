@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the GeckoLib-adapted easing families (quad/sine/quart/back/elastic/bounce) to `Easing` with pinned-value tests, owner-only visibility for `playTransformTrack`, and a round-2 research sweep in `docs/ANIMATION_RESEARCH.md` (GeckoLib, FancyNpcs, small Paper display plugins, Minecraft Wiki display format, Paper interpolation-timing notes).
 - Extended the animation-ecosystem survey (`docs/ANIMATION_RESEARCH.md`, covering AnimatedJava, ModelEngine, HologramLib, Blockbuster, and the Paper Display API): added Blockbench-style once/loop/hold clip modes to `TransformTrack`, `BoneRig` parent/child quaternion composition, and 2-tick teleport smoothing on temporary displays. Existing ability behaviour unchanged apart from smoother display follow motion.
 - Added keyframed display animation infrastructure (`TransformTrack` + `DisplaySpring`, with `AnimationService.playTransformTrack`) adapted from RadiantEngine's Blockbench channel sampler/display-send pattern and BetterModel's keyframe-vector composition; see `THIRD_PARTY.md` for attributions. No existing ability behaviour changed.
 - Added the Paper-only `storm` ability and temporary `storm_hammer` ItemDisplay presentation; no Fabric mod or client bridge was restored.

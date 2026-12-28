@@ -116,6 +116,71 @@ what `AnimationService` now sets at spawn.
 
 <https://docs.papermc.io/paper/dev/display-entities/>
 
+## Round 2 web sweep (GeckoLib, FancyNpcs, small display plugins, wiki)
+
+### GeckoLib (bernie-g/geckolib) — MIT — borrow source (easings)
+
+The dominant Fabric/Forge animation library. Client/modloader-side, so its
+controllers and processors do not transfer to a Paper plugin, but its
+pure-math core does: `EasingType` defines base ease-in curves (quad, cubic,
+quart via pow(4), sine, expo, circ, back, elastic, bounce) composed with
+`easeOut` / `easeInOut` combinators, following the easings.net family. We
+adapted the quad, sine, quart, back, elastic, and bounce families —
+including GeckoLib's adjustable min-of-parabolas bounce and its cosine
+elastic, which differ from the classic Penner curves — into
+`animation.Easing` (see `THIRD_PARTY.md`). Also noted: GeckoLib4's
+`CatmullRomEasing` is the same uniform Catmull-Rom spline our `SMOOTH`
+track mode implements, and its transition-length blending between
+animations (RadiantEngine's lerp-in/out weights are the server-side
+equivalent) is available here via `Value.lerp` when a caller needs a
+crossfade.
+
+<https://github.com/bernie-g/geckolib>
+
+### FancyNpcs (FancyMcPlugins) — MIT — corroboration
+
+Paper NPC plugin rendering model parts with display entities across many
+Minecraft versions (per-version NMS attribute mirrors for the full Display
+surface: brightness, billboard, shadows, glow, view range, interpolation).
+Confirms the native-API approach at scale; nothing borrowed — our displays
+need only the small subset already set.
+
+### Small Paper-native display plugins — corroboration
+
+- **dHolograms** (DogeTennant, MIT): TextDisplay/ItemDisplay holograms with
+  per-tick text animations (rainbow/wave/burn/typewriter/scroll). Text
+  animations are out of scope here; the styling approach matches ours.
+- **para-rotating-heads** (vanphi1207): ItemDisplay heads rotated purely by
+  transformation + client interpolation (server pushes a new target every
+  few ticks), with an Interaction entity sized to the head for clicks — the
+  same pairing RadiantEngine's `PartFactory` uses.
+- **3DEH-Lite** (GPL-3.0) and **PacketEvents** (GPL-3.0): excluded on
+  license (mechanisms noted only); our dependency-free constraint also
+  rules packet libraries out.
+
+### Minecraft Wiki: display entity format — semantics reference
+
+`view_range` culls beyond `view_range × entityDistanceScaling × 64` blocks
+(default 1.0); `display_width`/`height` define the rendering-culling
+bounding box (0 disables culling on that axis — RadiantEngine sizes these
+from model extents); `brightness` overrides block/sky light 0–15 per
+entity. We set none of these today: our displays are short-lived and
+player-adjacent, so defaults are correct; recorded here for when a future
+long-lived or far-visible effect needs them.
+
+<https://minecraft.wiki/w/Entity_format/display_entity>
+
+### Interpolation timing caveat (PaperMC issue tracker)
+
+Display interpolation runs on the client's tick loop; Paper issue #12198
+notes there is currently no server guarantee that a transformation sent
+one tick after spawn interpolates as expected (a `ClientTickEndEvent` has
+been proposed). The ecosystem's working answer — which we follow — is a
+2-tick sampling cadence with matching interpolation/teleport durations
+rather than 1-tick pushes.
+
+<https://github.com/PaperMC/Paper/issues/12198>
+
 ## What we adopted
 
 | Pattern | Source | Where it lives |
@@ -126,6 +191,8 @@ what `AnimationService` now sets at spawn.
 | once/loop/hold clip modes + tolerant parsing | RadiantEngine `LoopMode`, Blockbench `loop` field | `TransformTrack.LoopMode`, `duration()`/`startTime()` |
 | Parent/child quaternion composition | RadiantEngine `RigBone` | `BoneRig.compose` |
 | 2-tick teleport smoothing at spawn | RadiantEngine `PartFactory` defaults; Paper docs | `AnimationService` spawn sites |
+| Easing families (quad/sine/quart/back/elastic/bounce) | GeckoLib `EasingType` | `Easing` (round 2) |
+| Owner-only display visibility | Paper docs per-player visibility pattern | `AnimationService.playTransformTrack(..., ownerOnly)` (round 2) |
 
 ## Deliberately not adopted
 
