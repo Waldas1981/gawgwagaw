@@ -72,6 +72,17 @@ public final class WeaponService {
         return item;
     }
 
+    /** Creates the non-persistent item used by the summon crater ItemDisplay. */
+    public ItemStack createCrater() {
+        ItemStack item = ItemStack.of(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setItemModel(modelKey("universalhammer:item/crater"));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     public boolean isHammer(ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return false;

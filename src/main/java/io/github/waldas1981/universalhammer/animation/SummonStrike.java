@@ -72,6 +72,7 @@ public final class SummonStrike {
 
     private void onLand(Player owner, Location impact) {
         Crater.apply(impact);
+        animations.showCrater(owner, weapons.createCrater(), impact);
         particles.shockwave(impact, Particle.EXPLOSION, Particle.SMOKE, 4.5);
         particles.sphere(impact.clone().add(0, 0.4, 0), Particle.SMOKE, 20, 1.8);
         sounds.playAt(impact, WeaponSound.IMPACT, 1.5f, 0.7f);

@@ -20,7 +20,7 @@ Universal Hammer now separates three concerns that were previously mixed into in
 
 ## `/hammer summon` test spectacle
 
-`/hammer summon` (admin permission) is an end-to-end test of the presentation stack, and the plugin's only terrain mutation: a hammer display falls from ~55 blocks above the aimed-at block along an accelerating, spark-trailed `TransformTrack` with an expanding ground-ring telegraph (`AnimationService.fallTrack`/`playSkyFall`; the entity stays anchored at the impact point so the whole drop is in view), lands with layered impact/storm sounds and explosion particles, punches a stepped crater (`world.Crater`: radius 3, depths 3/2/1), stays lodged tilted in the hole for 30 seconds, and rattles nearby players with a decaying velocity-jitter earthquake (`animation.SummonStrike`). Normal abilities still never change blocks.
+`/hammer summon` (admin permission) is an end-to-end test of the presentation stack, and the plugin's only terrain mutation: a hammer display falls from ~55 blocks above the aimed-at block along an accelerating, spark-trailed `TransformTrack` with an expanding ground-ring telegraph (`AnimationService.fallTrack`/`playSkyFall`; the entity stays anchored at the impact point so the whole drop is in view), lands with layered impact/storm sounds and explosion particles, punches a stepped crater (`world.Crater`: radius 3, depths 3/2/1) and displays the procedural crater model (`scripts/generate_crater.py`: parabolic bowl, breccia floor, raised rim, scorched centre, scattered rocks) lodged inside it alongside the tilted hammer for 30 seconds, and rattles nearby players with a decaying velocity-jitter earthquake (`animation.SummonStrike`). Normal abilities still never change blocks.
 
 ## Borrowed animation patterns
 

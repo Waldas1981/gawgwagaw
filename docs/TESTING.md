@@ -11,7 +11,7 @@ The JUnit suite covers:
 - operator bypass rules and regular-player permission/progression enforcement;
 - resource-pack ZIP extraction, path traversal rejection, and entry/size limits;
 - effect-timeline ordering, sampled final frames, easing bounds/endpoints and known overshoot values for the extended families, and invalid timeline rejection;
-- keyframed transform-track sampling (STEP/LINEAR/Catmull-Rom/BEZIER datapoint semantics, time sorting, once/loop/hold clip wrapping), display-spring transform mapping/interpolation clamping, and bone-rig hierarchy composition, sky-fall acceleration profile, and crater depth steps;
+- keyframed transform-track sampling (STEP/LINEAR/Catmull-Rom/BEZIER datapoint semantics, time sorting, once/loop/hold clip wrapping), display-spring transform mapping/interpolation clamping, and bone-rig hierarchy composition, sky-fall acceleration profile, and crater depth steps and procedural crater profile/model bounds;
 - authored sound keys, vanilla fallbacks, and volume/pitch clamping.
 
 Run with `mvn clean verify`. A passing unit suite is not evidence of real server compatibility.

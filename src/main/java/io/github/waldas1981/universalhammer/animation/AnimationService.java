@@ -32,6 +32,8 @@ public final class AnimationService {
     private final Map<UUID, TaskRegistry.Scheduled> animationTasks = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> stormTasks = new HashMap<>();
     private final Map<UUID, TaskRegistry.Scheduled> idleTasks = new HashMap<>();
+    private final Map<UUID, ItemDisplay> craterDisplays = new HashMap<>();
+    private final Map<UUID, TaskRegistry.Scheduled> craterTasks = new HashMap<>();
 
     public AnimationService(JavaPlugin plugin, HammerConfig config, WeaponService weapons,
                             ParticleService particles, TaskRegistry tasks) {
@@ -209,6 +211,7 @@ public final class AnimationService {
             return false;
         }
         cancel(player);
+        cancelCrater(player);
         double startY = Math.min(target.getY() + SKY_FALL_HEIGHT, target.getWorld().getMaxHeight() - 1.0);
         double height = startY - target.getY();
         if (height < 4.0) {
@@ -286,6 +289,41 @@ public final class AnimationService {
         if (fallReference[0] != null) {
             fallReference[0].cancel();
         }
+    }
+
+    /**
+     * Shows the procedural crater model lodged at {@code surface} (a point on
+     * the ground top face) for the same bounded {@link #STUCK_TICKS} period
+     * as the stuck hammer. One crater per owner; a new summon replaces it.
+     */
+    public void showCrater(Player owner, ItemStack item, Location surface) {
+        if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !owner.isOnline()
+                || item == null || surface == null || surface.getWorld() == null) {
+            return;
+        }
+        UUID id = owner.getUniqueId();
+        if (!craterDisplays.containsKey(id) && craterDisplays.size() >= config.maxAnimationEntities()) {
+            return;
+        }
+        cancelCrater(owner);
+        Location spawn = surface.clone().add(0, -0.0625, 0);
+        ItemDisplay display = spawn.getWorld().spawn(spawn, ItemDisplay.class, entity -> {
+            entity.setItemStack(item.clone());
+            entity.setPersistent(false);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            entity.setSilent(true);
+            entity.setInterpolationDelay(0);
+            entity.setInterpolationDuration(1);
+        });
+        craterDisplays.put(id, display);
+        TaskRegistry.Scheduled[] reference = new TaskRegistry.Scheduled[1];
+        reference[0] = tasks.timer(id, () -> finishCrater(id, display, reference[0]), STUCK_TICKS, STUCK_TICKS);
+        if (reference[0] == null) {
+            finishCrater(id, display, null);
+            return;
+        }
+        craterTasks.put(id, reference[0]);
     }
 
     /**
@@ -402,6 +440,18 @@ public final class AnimationService {
         cancelStorm(player);
     }
 
+    private void cancelCrater(Player player) {
+        UUID id = player.getUniqueId();
+        TaskRegistry.Scheduled task = craterTasks.remove(id);
+        if (task != null) {
+            task.cancel();
+        }
+        ItemDisplay display = craterDisplays.remove(id);
+        if (display != null) {
+            display.remove();
+        }
+    }
+
     private void cancelStorm(Player player) {
         UUID id = player.getUniqueId();
         TaskRegistry.Scheduled task = stormTasks.remove(id);
@@ -416,6 +466,7 @@ public final class AnimationService {
 
     public void unload(Player player) {
         cancel(player);
+        cancelCrater(player);
         stopIdle(player);
     }
 
@@ -445,11 +496,23 @@ public final class AnimationService {
                 task.cancel();
             }
         }
+        for (TaskRegistry.Scheduled task : new ArrayList<>(craterTasks.values())) {
+            if (task != null) {
+                task.cancel();
+            }
+        }
+        for (ItemDisplay display : craterDisplays.values()) {
+            if (display != null) {
+                display.remove();
+            }
+        }
         displays.clear();
         stormDisplays.clear();
         animationTasks.clear();
         stormTasks.clear();
         idleTasks.clear();
+        craterDisplays.clear();
+        craterTasks.clear();
     }
 
     private void finish(UUID id, ItemDisplay display, TaskRegistry.Scheduled task) {
@@ -470,6 +533,18 @@ public final class AnimationService {
         }
         stormDisplays.remove(id);
         stormTasks.remove(id);
+        display.remove();
+    }
+
+    private void finishCrater(UUID id, ItemDisplay display, TaskRegistry.Scheduled task) {
+        if (task != null) {
+            task.cancel();
+        }
+        if (craterDisplays.get(id) != display) {
+            return;
+        }
+        craterDisplays.remove(id);
+        craterTasks.remove(id);
         display.remove();
     }
 
