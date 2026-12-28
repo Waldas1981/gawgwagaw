@@ -11,7 +11,7 @@ The JUnit suite covers:
 - operator bypass rules and regular-player permission/progression enforcement;
 - resource-pack ZIP extraction, path traversal rejection, and entry/size limits;
 - effect-timeline ordering, sampled final frames, easing bounds/endpoints and known overshoot values for the extended families, and invalid timeline rejection;
-- keyframed transform-track sampling (STEP/LINEAR/Catmull-Rom/BEZIER datapoint semantics, time sorting, once/loop/hold clip wrapping), display-spring transform mapping/interpolation clamping, and bone-rig hierarchy composition;
+- keyframed transform-track sampling (STEP/LINEAR/Catmull-Rom/BEZIER datapoint semantics, time sorting, once/loop/hold clip wrapping), display-spring transform mapping/interpolation clamping, and bone-rig hierarchy composition, sky-fall acceleration profile, and crater depth steps;
 - authored sound keys, vanilla fallbacks, and volume/pitch clamping.
 
 Run with `mvn clean verify`. A passing unit suite is not evidence of real server compatibility.
@@ -41,7 +41,7 @@ These are designed checks, not claims of completed results:
 - [ ] Normal, Overcharged, and OP/insane models render at the intended sizes in first person, third person, GUI, ground, and item frames without clipping.
 - [ ] The storm model's angled/curved segments render at the intended size in first person, third person, GUI, and as a temporary ItemDisplay; no solid-slab fallback appears.
 - [ ] Overcharge model and damage modifier expire and restore correctly.
-- [ ] No terrain changes occur with the default configuration.
+- [ ] No terrain changes occur with the default configuration (the explicit admin `/hammer summon` test is the sole exception; its crater, stuck hammer, and earthquake need a real-client check).
 - [ ] A short multiplayer run checks tick time, entity count, task count, and memory.
 
 ## Release gate

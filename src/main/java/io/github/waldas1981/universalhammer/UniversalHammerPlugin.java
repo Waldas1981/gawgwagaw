@@ -1,6 +1,7 @@
 package io.github.waldas1981.universalhammer;
 
 import io.github.waldas1981.universalhammer.animation.AnimationService;
+import io.github.waldas1981.universalhammer.animation.SummonStrike;
 import io.github.waldas1981.universalhammer.animation.EffectSequenceEngine;
 import io.github.waldas1981.universalhammer.animation.ParticleService;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
@@ -50,6 +51,7 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         particles = new ParticleService(config);
         animations = new AnimationService(this, config, weapons, particles, tasks);
         sounds = new SoundService(config);
+        SummonStrike summon = new SummonStrike(animations, particles, sounds, tasks, weapons);
         effects = new EffectSequenceEngine(tasks);
         overcharge = new OverchargeService(this, config, weapons, tasks);
         abilities = new AbilityManager(this, config, messages, cooldowns, progression, weapons, particles,
@@ -65,12 +67,12 @@ public final class UniversalHammerPlugin extends JavaPlugin {
 
         PluginCommand command = getCommand("hammer");
         if (command != null) {
-            HammerCommand executor = new HammerCommand(this, messages, weapons, abilities, progression, cooldowns);
+            HammerCommand executor = new HammerCommand(this, messages, weapons, abilities, progression, cooldowns, summon);
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         }
         resourcePacks.export();
-        getLogger().info("Universal Hammer enabled for Paper 26.3; terrain mutation is disabled.");
+        getLogger().info("Universal Hammer enabled for Paper 26.3; terrain mutation is disabled outside the admin /hammer summon test.");
     }
 
     @Override

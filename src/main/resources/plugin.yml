@@ -8,7 +8,7 @@ website: https://github.com/Waldas1981/gawgwagaw
 commands:
   hammer:
     description: Open the Universal Hammer menu or manage your hammer.
-    usage: /hammer <give|ability|cooldown|upgrade|stats|reload>
+    usage: /hammer <give|ability|cooldown|upgrade|stats|reload|summon>
     aliases: [uh, universalhammer]
 permissions:
   universalhammer.use:

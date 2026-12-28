@@ -187,6 +187,115 @@ public final class AnimationService {
         }
     }
 
+    private static final double SKY_FALL_HEIGHT = 55.0;
+    private static final int STUCK_TICKS = 30 * 20;
+
+    /**
+     * Drops an item display from high above {@code target} (a point on the
+     * ground top face), spinning as it accelerates down along a
+     * {@link #fallTrack(double, double)}, then leaves it stuck at its final
+     * tilt for {@link #STUCK_TICKS} ticks. {@code onLand} runs once, on the
+     * main thread, at the moment of impact (before the stuck period).
+     *
+     * @return true if the fall started
+     */
+    public boolean playSkyFall(Player player, ItemStack item, Location target, Runnable onLand) {
+        if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()
+                || item == null || target == null || target.getWorld() == null) {
+            return false;
+        }
+        UUID id = player.getUniqueId();
+        if (!displays.containsKey(id) && displays.size() >= config.maxAnimationEntities()) {
+            return false;
+        }
+        cancel(player);
+        double startY = Math.min(target.getY() + SKY_FALL_HEIGHT, target.getWorld().getMaxHeight() - 1.0);
+        double height = startY - target.getY();
+        if (height < 4.0) {
+            return false;
+        }
+        double durationSeconds = Math.max(0.7, Math.min(1.6, 0.45 + height * 0.018));
+        TransformTrack track = fallTrack(height, durationSeconds);
+        Location spawn = target.clone();
+        spawn.setY(startY);
+        DisplaySpring spring = new DisplaySpring();
+        ItemDisplay display = spawn.getWorld().spawn(spawn, ItemDisplay.class, entity -> {
+            entity.setItemStack(item.clone());
+            entity.setPersistent(false);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            entity.setSilent(true);
+            entity.setInterpolationDelay(0);
+            entity.setInterpolationDuration(spring.interpolationTicks());
+            entity.setTeleportDuration(2);
+            entity.setTransformation(DisplaySpring.toTransformation(track.sample(0.0)));
+        });
+        displays.put(id, display);
+        int[] tick = {0};
+        TaskRegistry.Scheduled[] reference = new TaskRegistry.Scheduled[1];
+        reference[0] = tasks.timer(id, () -> {
+            if (!player.isOnline() || !display.isValid()) {
+                finish(id, display, reference[0]);
+                return;
+            }
+            tick[0] += 2;
+            double seconds = Math.min(durationSeconds, tick[0] / 20.0);
+            spring.apply(display, track.sample(seconds));
+            if (seconds >= durationSeconds) {
+                landSkyFall(id, display, spring, track, onLand, reference);
+            }
+        }, 1, 2);
+        if (reference[0] == null) {
+            finish(id, display, null);
+            return false;
+        }
+        animationTasks.put(id, reference[0]);
+        return true;
+    }
+
+    private void landSkyFall(UUID id, ItemDisplay display, DisplaySpring spring, TransformTrack track,
+                             Runnable onLand, TaskRegistry.Scheduled[] fallReference) {
+        // Snap to the stuck tilt, run the impact effects (crater, quake,
+        // sounds — the caller's job), then keep the display lodged in the
+        // ground for a bounded time via the normal finish cleanup.
+        spring.reset();
+        spring.apply(display, track.sample(track.duration()));
+        if (onLand != null) {
+            onLand.run();
+        }
+        TaskRegistry.Scheduled[] stuck = new TaskRegistry.Scheduled[1];
+        stuck[0] = tasks.timer(id, () -> finish(id, display, stuck[0]), STUCK_TICKS, STUCK_TICKS);
+        if (stuck[0] == null) {
+            finish(id, display, fallReference[0]);
+            return;
+        }
+        animationTasks.put(id, stuck[0]);
+        if (fallReference[0] != null) {
+            fallReference[0].cancel();
+        }
+    }
+
+    /**
+     * The sky-fall track: starts {@code height} above the target and
+     * accelerates down (quadratic ease-in), spinning twice about X before
+     * settling into the stuck tilt (25 degrees about X with whole turns
+     * discounted, -18 about Z). Package-private for tests.
+     */
+    static TransformTrack fallTrack(double height, double durationSeconds) {
+        int steps = 8;
+        ArrayList<TransformTrack.Keyframe> keyframes = new ArrayList<>();
+        for (int i = 0; i <= steps; i++) {
+            double u = (double) i / steps;
+            double accelerated = u * u;
+            TransformTrack.Value value = new TransformTrack.Value(
+                    0.0, height * (1.0 - accelerated), 0.0,
+                    720.0 * accelerated + 25.0 * u, 0.0, -18.0 * u,
+                    1.0, 1.0, 1.0);
+            keyframes.add(TransformTrack.Keyframe.of(durationSeconds * u, value, TransformTrack.Interpolation.LINEAR));
+        }
+        return new TransformTrack(keyframes);
+    }
+
     private void play(Player player, ItemStack item, AnimationKind kind, int durationTicks) {
         if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()) {
             return;

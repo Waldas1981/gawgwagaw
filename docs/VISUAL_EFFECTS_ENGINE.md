@@ -18,6 +18,10 @@ Universal Hammer now separates three concerns that were previously mixed into in
 - `animation.BoneRig` — composes parent/child bone transforms into global `(position, quaternion, scale)` triples: child offset scaled then rotated by the parent, scales multiplied, rotations accumulated as quaternions. Sample one track per bone, fold down the hierarchy, and send with `DisplaySpring`.
 - `animation.ParticleService` — remains the bounded primitive layer (rings, spirals, beams, columns, shockwaves, cracks) with the existing low/medium/high particle-quality multiplier.
 
+## `/hammer summon` test spectacle
+
+`/hammer summon` (admin permission) is an end-to-end test of the presentation stack, and the plugin's only terrain mutation: a hammer display falls from ~55 blocks above the aimed-at block along an accelerating `TransformTrack` (`AnimationService.fallTrack`/`playSkyFall`), lands with layered impact/storm sounds and explosion particles, punches a stepped crater (`world.Crater`: radius 3, depths 3/2/1), stays lodged tilted in the hole for 30 seconds, and rattles nearby players with a decaying velocity-jitter earthquake (`animation.SummonStrike`). Normal abilities still never change blocks.
+
 ## Borrowed animation patterns
 
 The keyframed-track infrastructure was researched against two MIT-licensed Paper plugins and adapted (not vendored wholesale) — see `THIRD_PARTY.md` for the full attributions and license texts. A wider survey of the ecosystem (AnimatedJava, ModelEngine, HologramLib, Blockbuster, Paper API notes) and what was taken or left from each is in `ANIMATION_RESEARCH.md`:

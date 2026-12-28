@@ -4,6 +4,7 @@ import io.github.waldas1981.universalhammer.UniversalHammerPlugin;
 import io.github.waldas1981.universalhammer.ability.AbilityAccess;
 import io.github.waldas1981.universalhammer.ability.AbilityId;
 import io.github.waldas1981.universalhammer.ability.AbilityManager;
+import io.github.waldas1981.universalhammer.animation.SummonStrike;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
 import io.github.waldas1981.universalhammer.progression.ProgressionService;
 import io.github.waldas1981.universalhammer.util.Messages;
@@ -28,15 +29,17 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
     private final AbilityManager abilities;
     private final ProgressionService progression;
     private final CooldownService cooldowns;
+    private final SummonStrike summon;
 
     public HammerCommand(UniversalHammerPlugin plugin, Messages messages, WeaponService weapons,
-                         AbilityManager abilities, ProgressionService progression, CooldownService cooldowns) {
+                         AbilityManager abilities, ProgressionService progression, CooldownService cooldowns, SummonStrike summon) {
         this.plugin = plugin;
         this.messages = messages;
         this.weapons = weapons;
         this.abilities = abilities;
         this.progression = progression;
         this.cooldowns = cooldowns;
+        this.summon = summon;
     }
 
     @Override
@@ -56,6 +59,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
             case "upgrade" -> upgrade(sender);
             case "stats" -> stats(sender);
             case "reload" -> reload(sender);
+            case "summon" -> summon(sender);
             default -> {
                 messages.sendRaw(sender, messages.usage());
                 yield true;
@@ -153,6 +157,23 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private boolean summon(CommandSender sender) {
+        if (!sender.hasPermission("universalhammer.admin")) {
+            messages.send(sender, "no-permission");
+            return true;
+        }
+        if (!(sender instanceof Player player)) {
+            messages.sendRaw(sender, messages.prefix() + "§cOnly players can summon the hammer.");
+            return true;
+        }
+        if (!summon.summon(player)) {
+            messages.sendRaw(sender, messages.prefix() + "§cThe hammer could not be summoned (display animations unavailable, busy, or no sky above the target).");
+            return true;
+        }
+        messages.sendRaw(sender, messages.prefix() + "§5The hammer falls... §7Stand clear of where you were aiming.");
+        return true;
+    }
+
     private boolean reload(CommandSender sender) {
         if (!sender.hasPermission("universalhammer.admin")) {
             messages.send(sender, "no-permission");
@@ -167,7 +188,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
-            for (String option : List.of("give", "ability", "abilities", "cooldown", "upgrade", "stats", "reload")) {
+            for (String option : List.of("give", "ability", "abilities", "cooldown", "upgrade", "stats", "reload", "summon")) {
                 if (option.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     options.add(option);
                 }
