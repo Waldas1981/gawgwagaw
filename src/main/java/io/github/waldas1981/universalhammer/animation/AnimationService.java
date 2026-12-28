@@ -86,6 +86,7 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(2);
+            entity.setTeleportDuration(2);
             entity.setTransformationMatrix(stormTransformation(0.0, scale));
         });
         stormDisplays.put(id, display);
@@ -142,6 +143,7 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(spring.interpolationTicks());
+            entity.setTeleportDuration(2);
             entity.setTransformation(DisplaySpring.toTransformation(track.sample(0.0)));
         });
         displays.put(id, display);
@@ -190,6 +192,7 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(2);
+            entity.setTeleportDuration(2);
             entity.setTransformationMatrix(transformation(0.0, 0.75 * scale, kind));
         });
         displays.put(id, display);

@@ -20,6 +20,20 @@ own work.
   interpolation delay `0` and a configured duration, quaternion left-rotation,
   and the epsilon change-gate that avoids re-sending unchanged transforms —
   re-expressed in `animation/DisplaySpring.java`.
+- Borrowed (adapted): clip loop-mode semantics from
+  `blueprint/animation/LoopMode.java` and `animation/runtime/AnimationProperty.java`
+  (once/hold/loop time handling and tolerant name parsing) — re-expressed as
+  `TransformTrack.LoopMode`; the parent/child composition in
+  `model/bone/RigBone.java` (global scale = parent × local, child offset
+  scaled-then-rotated by the parent, quaternion product) — re-expressed in
+  `animation/BoneRig.java`; and, at pattern level, the display defaults in
+  `model/bone/PartFactory.java` (a 2-tick teleport duration alongside
+  interpolation) — applied to this plugin's temporary displays in
+  `animation/AnimationService.java`.
+- Surveyed but not borrowed from (patterns/license-incompatible code):
+  AnimatedJava, ModelEngine (closed source), HologramLib (GPL-3.0),
+  administrateclouds/animations (AGPL-3.0), and Blockbuster (client-side
+  mod). See `docs/ANIMATION_RESEARCH.md`.
 
 ## BetterModel — by toxicity188
 

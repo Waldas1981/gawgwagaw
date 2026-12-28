@@ -69,6 +69,11 @@ public final class DisplaySpring {
         return true;
     }
 
+    /** Applies a bone-rig global transform with the same change-gating. */
+    public boolean apply(Display display, BoneRig.Global global) {
+        return apply(display, toTransformation(global));
+    }
+
     /** Forgets the last sent transform (next apply always sends). */
     public void reset() {
         hasLast = false;
@@ -76,14 +81,19 @@ public final class DisplaySpring {
 
     /** Builds the Bukkit transformation for a sampled track value. */
     public static Transformation toTransformation(TransformTrack.Value value) {
-        Quaternionf rotation = new Quaternionf()
-                .rotateX((float) Math.toRadians(value.rx()))
-                .rotateY((float) Math.toRadians(value.ry()))
-                .rotateZ((float) Math.toRadians(value.rz()));
         return new Transformation(
                 new Vector3f((float) value.px(), (float) value.py(), (float) value.pz()),
-                rotation,
+                BoneRig.toQuaternion(value),
                 new Vector3f((float) value.sx(), (float) value.sy(), (float) value.sz()),
+                new Quaternionf());
+    }
+
+    /** Builds the Bukkit transformation for a composed bone-rig global transform. */
+    public static Transformation toTransformation(BoneRig.Global global) {
+        return new Transformation(
+                new Vector3f(global.position()),
+                new Quaternionf(global.rotation()),
+                new Vector3f(global.scale()),
                 new Quaternionf());
     }
 

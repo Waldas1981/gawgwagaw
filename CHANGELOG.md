@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Extended the animation-ecosystem survey (`docs/ANIMATION_RESEARCH.md`, covering AnimatedJava, ModelEngine, HologramLib, Blockbuster, and the Paper Display API): added Blockbench-style once/loop/hold clip modes to `TransformTrack`, `BoneRig` parent/child quaternion composition, and 2-tick teleport smoothing on temporary displays. Existing ability behaviour unchanged apart from smoother display follow motion.
 - Added keyframed display animation infrastructure (`TransformTrack` + `DisplaySpring`, with `AnimationService.playTransformTrack`) adapted from RadiantEngine's Blockbench channel sampler/display-send pattern and BetterModel's keyframe-vector composition; see `THIRD_PARTY.md` for attributions. No existing ability behaviour changed.
 - Added the Paper-only `storm` ability and temporary `storm_hammer` ItemDisplay presentation; no Fabric mod or client bridge was restored.
 - Converted `minecraft-hammer-ability-storm.glb` into 482 bounded cuboids with 385 oriented elements and 150 curve segments, plus 13 extracted material textures and a reproducible converter/test suite.

@@ -106,4 +106,49 @@ class TransformTrackTest {
         assertTrue(v(0.001).closeTo(TransformTrack.IDENTITY, 0.01));
         assertFalse(v(0.001).closeTo(TransformTrack.IDENTITY, 0.0001));
     }
+
+    @Test
+    void loopModeWrapsPlaybackTimeIntoClip() {
+        TransformTrack track = new TransformTrack(List.of(
+                TransformTrack.Keyframe.of(0.0, v(0), TransformTrack.Interpolation.LINEAR),
+                TransformTrack.Keyframe.of(1.0, v(10), TransformTrack.Interpolation.LINEAR)),
+                TransformTrack.LoopMode.LOOP);
+        assertEquals(1.0, track.duration(), 0.0);
+        assertEquals(2.5, track.sample(1.25).px(), 1.0e-9);
+        assertEquals(5.0, track.sample(2.5).px(), 1.0e-9);
+        // Exact wrap boundaries restart the clip.
+        assertEquals(0.0, track.sample(1.0).px(), 0.0);
+        assertEquals(0.0, track.sample(3.0).px(), 0.0);
+    }
+
+    @Test
+    void loopWithOffsetClipWrapsWithinClipTimes() {
+        TransformTrack track = new TransformTrack(List.of(
+                TransformTrack.Keyframe.of(1.0, v(0), TransformTrack.Interpolation.LINEAR),
+                TransformTrack.Keyframe.of(2.0, v(10), TransformTrack.Interpolation.LINEAR)),
+                TransformTrack.LoopMode.LOOP);
+        assertEquals(1.0, track.startTime(), 0.0);
+        assertEquals(1.0, track.duration(), 0.0);
+        assertEquals(5.0, track.sample(2.5).px(), 1.0e-9); // wraps to 1.5
+        assertEquals(0.0, track.sample(0.5).px(), 0.0);    // before start: first pre
+    }
+
+    @Test
+    void onceAndHoldSampleIdenticallyAndParseFallsBack() {
+        TransformTrack.Keyframe a = TransformTrack.Keyframe.of(0.0, v(0), TransformTrack.Interpolation.LINEAR);
+        TransformTrack.Keyframe b = TransformTrack.Keyframe.of(1.0, v(10), TransformTrack.Interpolation.LINEAR);
+        for (TransformTrack.LoopMode mode : List.of(TransformTrack.LoopMode.ONCE, TransformTrack.LoopMode.HOLD)) {
+            TransformTrack track = new TransformTrack(List.of(a, b), mode);
+            assertEquals(mode, track.loopMode());
+            assertEquals(10.0, track.sample(5.0).px(), 0.0);
+        }
+        assertEquals(TransformTrack.LoopMode.LOOP, TransformTrack.LoopMode.parse("loop"));
+        assertEquals(TransformTrack.LoopMode.LOOP, TransformTrack.LoopMode.parse(" LOOP "));
+        assertEquals(TransformTrack.LoopMode.HOLD, TransformTrack.LoopMode.parse("hold"));
+        assertEquals(TransformTrack.LoopMode.ONCE, TransformTrack.LoopMode.parse("once"));
+        assertEquals(TransformTrack.LoopMode.ONCE, TransformTrack.LoopMode.parse("ping_pong"));
+        assertEquals(TransformTrack.LoopMode.ONCE, TransformTrack.LoopMode.parse("bogus"));
+        assertEquals(TransformTrack.LoopMode.ONCE, TransformTrack.LoopMode.parse(null));
+        assertEquals(0.0, TransformTrack.EMPTY.duration(), 0.0);
+    }
 }

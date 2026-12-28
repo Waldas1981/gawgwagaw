@@ -35,11 +35,17 @@ public final class TransformTrack {
     public static final Value IDENTITY = new Value(0, 0, 0, 0, 0, 0, 1, 1, 1);
 
     private final List<Keyframe> keyframes; // sorted by time, unmodifiable
+    private final LoopMode loopMode;
 
     public TransformTrack(List<Keyframe> keyframes) {
+        this(keyframes, LoopMode.ONCE);
+    }
+
+    public TransformTrack(List<Keyframe> keyframes, LoopMode loopMode) {
         List<Keyframe> copy = new ArrayList<>(keyframes);
         copy.sort(Comparator.comparingDouble(Keyframe::time));
         this.keyframes = List.copyOf(copy);
+        this.loopMode = loopMode == null ? LoopMode.ONCE : loopMode;
     }
 
     public boolean isEmpty() {
@@ -50,8 +56,44 @@ public final class TransformTrack {
         return keyframes;
     }
 
-    /** Samples the track at {@code time} (seconds). */
+    public LoopMode loopMode() {
+        return loopMode;
+    }
+
+    /** Time of the first keyframe (0 for an empty track). */
+    public double startTime() {
+        return keyframes.isEmpty() ? 0.0 : keyframes.get(0).time();
+    }
+
+    /** Clip length in seconds: last keyframe time minus first (0 when empty). */
+    public double duration() {
+        return keyframes.isEmpty() ? 0.0
+                : keyframes.get(keyframes.size() - 1).time() - keyframes.get(0).time();
+    }
+
+    /**
+     * Maps an arbitrary playback time into the clip according to the loop
+     * mode, following the semantics RadiantEngine's {@code AnimationProperty}
+     * and Blockbench itself use: {@code ONCE}/{@code HOLD} leave the time
+     * untouched (the sampler already clamps to the first {@code pre} / last
+     * {@code post}); {@code LOOP} wraps into {@code [start, start+duration)}.
+     * Times before the first keyframe are never wrapped.
+     */
+    private double resolveTime(double time) {
+        if (loopMode != LoopMode.LOOP || keyframes.isEmpty()) {
+            return time;
+        }
+        double start = startTime();
+        double length = duration();
+        if (length <= 0 || time < start) {
+            return time;
+        }
+        return start + (time - start) % length;
+    }
+
+    /** Samples the track at {@code time} (seconds), applying the loop mode first. */
     public Value sample(double time) {
+        time = resolveTime(time);
         if (keyframes.isEmpty()) {
             return IDENTITY;
         }
@@ -238,6 +280,32 @@ public final class TransformTrack {
                     && Math.abs(sx - other.sx) <= eps
                     && Math.abs(sy - other.sy) <= eps
                     && Math.abs(sz - other.sz) <= eps;
+        }
+    }
+
+    /**
+     * Clip loop modes, mirroring the {@code loop} field of Blockbench
+     * animations ("once"/"loop"/"hold") as implemented by both RadiantEngine
+     * ({@code blueprint/animation/LoopMode}) and BetterModel
+     * ({@code AnimationIterator.Type}). {@code ONCE} and {@code HOLD} sample
+     * identically here — both clamp outside the clip — and differ only in
+     * intent for clip players; {@code LOOP} wraps time into the clip.
+     */
+    public enum LoopMode {
+        ONCE,
+        LOOP,
+        HOLD;
+
+        /** Parses a Blockbench-style name; {@code null}/unknown falls back to {@link #ONCE}. */
+        public static LoopMode parse(String mode) {
+            if (mode == null) {
+                return ONCE;
+            }
+            try {
+                return valueOf(mode.trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                return ONCE;
+            }
         }
     }
 
