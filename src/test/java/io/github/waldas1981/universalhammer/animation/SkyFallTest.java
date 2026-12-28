@@ -20,6 +20,9 @@ class SkyFallTest {
         assertEquals(25.0, landed.rx() % 360.0, 1.0e-9);
         assertEquals(-18.0, landed.rz(), 0.0);
         assertEquals(1.2, track.duration(), 1.0e-9);
+        // Mid-spin yaw wobble peaks at u=1/8 and returns to zero for landing.
+        assertEquals(12.0, track.sample(0.15).ry(), 1.0e-9);
+        assertEquals(0.0, landed.ry(), 1.0e-9);
     }
 
     @Test

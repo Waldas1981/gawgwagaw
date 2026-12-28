@@ -216,9 +216,12 @@ public final class AnimationService {
         }
         double durationSeconds = Math.max(0.7, Math.min(1.6, 0.45 + height * 0.018));
         TransformTrack track = fallTrack(height, durationSeconds);
+        // The entity sits at the impact point for the whole fall; the
+        // track's vertical offset carries the hammer overhead and brings
+        // it down. (Spawning the entity at the top AND offsetting by the
+        // track would double the altitude and hide most of the fall.)
         Location spawn = target.clone();
-        spawn.setY(startY);
-        DisplaySpring spring = new DisplaySpring();
+        DisplaySpring spring = new DisplaySpring(1);
         ItemDisplay display = spawn.getWorld().spawn(spawn, ItemDisplay.class, entity -> {
             entity.setItemStack(item.clone());
             entity.setPersistent(false);
@@ -227,7 +230,6 @@ public final class AnimationService {
             entity.setSilent(true);
             entity.setInterpolationDelay(0);
             entity.setInterpolationDuration(spring.interpolationTicks());
-            entity.setTeleportDuration(2);
             entity.setTransformation(DisplaySpring.toTransformation(track.sample(0.0)));
         });
         displays.put(id, display);
@@ -238,13 +240,24 @@ public final class AnimationService {
                 finish(id, display, reference[0]);
                 return;
             }
-            tick[0] += 2;
+            tick[0]++;
             double seconds = Math.min(durationSeconds, tick[0] / 20.0);
-            spring.apply(display, track.sample(seconds));
+            TransformTrack.Value value = track.sample(seconds);
+            spring.apply(display, value);
+            // Spark trail behind the hammer, and an expanding ground ring
+            // telegraphing the impact point as it closes in.
+            Location hammer = target.clone().add(value.px(), value.py(), value.pz());
+            particles.spawn(hammer, Particle.ELECTRIC_SPARK, 2);
+            particles.spawn(hammer.clone().add(0, -0.35, 0), Particle.ELECTRIC_SPARK, 1);
+            if (tick[0] % 2 == 0) {
+                double progress = seconds / durationSeconds;
+                particles.ring(target.clone().add(0, 0.15, 0), Particle.ELECTRIC_SPARK,
+                        Math.max(0.3, 4.5 * progress), 20);
+            }
             if (seconds >= durationSeconds) {
                 landSkyFall(id, display, spring, track, onLand, reference);
             }
-        }, 1, 2);
+        }, 1, 1);
         if (reference[0] == null) {
             finish(id, display, null);
             return false;
@@ -279,7 +292,8 @@ public final class AnimationService {
      * The sky-fall track: starts {@code height} above the target and
      * accelerates down (quadratic ease-in), spinning twice about X before
      * settling into the stuck tilt (25 degrees about X with whole turns
-     * discounted, -18 about Z). Package-private for tests.
+     * discounted, -18 about Z) with a decaying yaw wobble mid-spin.
+     * Package-private for tests.
      */
     static TransformTrack fallTrack(double height, double durationSeconds) {
         int steps = 8;
@@ -289,7 +303,7 @@ public final class AnimationService {
             double accelerated = u * u;
             TransformTrack.Value value = new TransformTrack.Value(
                     0.0, height * (1.0 - accelerated), 0.0,
-                    720.0 * accelerated + 25.0 * u, 0.0, -18.0 * u,
+                    720.0 * accelerated + 25.0 * u, 12.0 * Math.sin(u * Math.PI * 4.0), -18.0 * u,
                     1.0, 1.0, 1.0);
             keyframes.add(TransformTrack.Keyframe.of(durationSeconds * u, value, TransformTrack.Interpolation.LINEAR));
         }
