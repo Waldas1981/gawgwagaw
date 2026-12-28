@@ -112,6 +112,62 @@ public final class AnimationService {
         }
     }
 
+    /**
+     * Plays a keyframed {@link TransformTrack} on a temporary display anchored
+     * to the player. Sampling follows Blockbench datapoint semantics; sends go
+     * through {@link DisplaySpring} (native interpolation, unchanged transforms
+     * skipped). {@code track} times are seconds and are clamped to
+     * {@code durationTicks} (20 ticks/sec), after which the display is removed.
+     */
+    public void playTransformTrack(Player player, ItemStack item, TransformTrack track, int durationTicks) {
+        if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()
+                || track == null || track.isEmpty()) {
+            return;
+        }
+        UUID id = player.getUniqueId();
+        if (!displays.containsKey(id) && displays.size() >= config.maxAnimationEntities()) {
+            return;
+        }
+        cancel(player);
+        Location initial = animationLocation(player);
+        if (initial.getWorld() == null) {
+            return;
+        }
+        DisplaySpring spring = new DisplaySpring();
+        ItemDisplay display = initial.getWorld().spawn(initial, ItemDisplay.class, entity -> {
+            entity.setItemStack(item.clone());
+            entity.setPersistent(false);
+            entity.setGravity(false);
+            entity.setInvulnerable(true);
+            entity.setSilent(true);
+            entity.setInterpolationDelay(0);
+            entity.setInterpolationDuration(spring.interpolationTicks());
+            entity.setTransformation(DisplaySpring.toTransformation(track.sample(0.0)));
+        });
+        displays.put(id, display);
+        double durationSeconds = Math.max(4, durationTicks) / 20.0;
+        int[] tick = {0};
+        TaskRegistry.Scheduled[] reference = new TaskRegistry.Scheduled[1];
+        reference[0] = tasks.timer(id, () -> {
+            if (!player.isOnline() || !display.isValid()) {
+                finish(id, display, reference[0]);
+                return;
+            }
+            tick[0] += 2;
+            double seconds = Math.min(durationSeconds, tick[0] / 20.0);
+            display.teleport(animationLocation(player));
+            spring.apply(display, track.sample(seconds));
+            if (seconds >= durationSeconds) {
+                finish(id, display, reference[0]);
+            }
+        }, 1, 2);
+        if (reference[0] == null) {
+            finish(id, display, null);
+        } else {
+            animationTasks.put(id, reference[0]);
+        }
+    }
+
     private void play(Player player, ItemStack item, AnimationKind kind, int durationTicks) {
         if (!config.displayEntities() || config.maxAnimationEntities() <= 0 || !player.isOnline()) {
             return;

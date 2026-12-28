@@ -12,8 +12,17 @@ Universal Hammer now separates three concerns that were previously mixed into in
 - `animation.EffectStep` — one immutable action at an absolute tick.
 - `animation.EffectSequence` — an immutable, tick-sorted timeline. Its builder can add one-off steps or sampled frames; sampled timelines always include the exact final frame.
 - `animation.EffectSequenceEngine` — schedules a sequence using one repeating `TaskRegistry` timer. It returns `null` when the global task budget is exhausted, allowing the ability to use a safe reduced fallback. Handles can be cancelled by owner or closed with the plugin.
-- `animation.AnimationService` — owns temporary `ItemDisplay` entities and now uses the shared easing helpers for swing, equip, charge, impact, and storm transforms.
+- `animation.AnimationService` — owns temporary `ItemDisplay` entities and now uses the shared easing helpers for swing, equip, charge, impact, and storm transforms. Its `playTransformTrack` entry point plays a {@link TransformTrack} through {@link DisplaySpring}.
+- `animation.TransformTrack` — a keyframed `(position, XYZ-Euler rotation, scale)` channel sampled with Blockbench datapoint semantics: every keyframe carries `pre`/`post` values, `STEP` holds the previous `post`, `LINEAR` eases between them, `SMOOTH` is uniform Catmull-Rom, and `BEZIER` uses clamped handles solved by bisection. Times are seconds.
+- `animation.DisplaySpring` — sends a sampled value to a display as a native `Transformation` (quaternion left-rotation) with interpolation delay `0` and a small duration, and skips re-sending transforms that did not change beyond an epsilon.
 - `animation.ParticleService` — remains the bounded primitive layer (rings, spirals, beams, columns, shockwaves, cracks) with the existing low/medium/high particle-quality multiplier.
+
+## Borrowed animation patterns
+
+The keyframed-track infrastructure was researched against two MIT-licensed Paper plugins and adapted (not vendored wholesale) — see `THIRD_PARTY.md` for the full attributions and license texts:
+
+- **RadiantEngine** (Privalo21): `TransformTrack` ports its Blockbench channel sampler — separate `pre`/`post` datapoints per keyframe, STEP/LINEAR/Catmull-Rom (`SMOOTH`)/BEZIER modes with handles clamped into the segment and solved by bisection — re-expressed over a combined position/rotation/scale value instead of three separate channels. `DisplaySpring` ports its display-send pattern: native `Transformation` with interpolation delay `0` and a configured duration, quaternion left-rotation, and an epsilon check that suppresses unchanged resends. (Our existing swing/storm displays already used the same delay-0/duration-2 interpolation; `DisplaySpring` now captures that pattern in one tested place.)
+- **BetterModel** (toxicity188): the shared zero/one sentinels, constant folding, and vector-level `operate`/`map`/`weight` composition ideas informed `TransformTrack.Value` (`lerp`, `weighted`, `plus`, `closeTo`). BetterModel's compiled scalar-keyframe expression IR was deliberately not copied — it solves Minecraft-entity Molang evaluation, which this dependency-free engine does not need.
 
 Ability handlers should therefore be written as short declarative phase descriptions rather than each owning a bespoke repeating task and particle loop. A typical ultimate uses four phases:
 
