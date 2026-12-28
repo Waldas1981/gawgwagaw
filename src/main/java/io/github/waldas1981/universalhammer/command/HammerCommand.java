@@ -7,6 +7,7 @@ import io.github.waldas1981.universalhammer.ability.AbilityManager;
 import io.github.waldas1981.universalhammer.animation.SummonStrike;
 import io.github.waldas1981.universalhammer.cooldown.CooldownService;
 import io.github.waldas1981.universalhammer.progression.ProgressionService;
+import io.github.waldas1981.universalhammer.resourcepack.ResourcePackService;
 import io.github.waldas1981.universalhammer.util.Messages;
 import io.github.waldas1981.universalhammer.weapon.WeaponService;
 import org.bukkit.Bukkit;
@@ -30,9 +31,11 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
     private final ProgressionService progression;
     private final CooldownService cooldowns;
     private final SummonStrike summon;
+    private final ResourcePackService resourcePacks;
 
     public HammerCommand(UniversalHammerPlugin plugin, Messages messages, WeaponService weapons,
-                         AbilityManager abilities, ProgressionService progression, CooldownService cooldowns, SummonStrike summon) {
+                         AbilityManager abilities, ProgressionService progression, CooldownService cooldowns, SummonStrike summon,
+                         ResourcePackService resourcePacks) {
         this.plugin = plugin;
         this.messages = messages;
         this.weapons = weapons;
@@ -40,6 +43,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
         this.progression = progression;
         this.cooldowns = cooldowns;
         this.summon = summon;
+        this.resourcePacks = resourcePacks;
     }
 
     @Override
@@ -60,6 +64,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
             case "stats" -> stats(sender);
             case "reload" -> reload(sender);
             case "summon" -> summon(sender);
+            case "pack" -> pack(sender);
             default -> {
                 messages.sendRaw(sender, messages.usage());
                 yield true;
@@ -174,6 +179,17 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    /** Re-sends the resource pack prompt to the sender (e.g. after declining it once). */
+    private boolean pack(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            messages.sendRaw(sender, messages.prefix() + "§cOnly players can receive the resource pack.");
+            return true;
+        }
+        resourcePacks.send(player);
+        messages.send(player, "pack-sent");
+        return true;
+    }
+
     private boolean reload(CommandSender sender) {
         if (!sender.hasPermission("universalhammer.admin")) {
             messages.send(sender, "no-permission");
@@ -188,7 +204,7 @@ public final class HammerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
-            for (String option : List.of("give", "ability", "abilities", "cooldown", "upgrade", "stats", "reload", "summon")) {
+            for (String option : List.of("give", "ability", "abilities", "cooldown", "upgrade", "stats", "reload", "summon", "pack")) {
                 if (option.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     options.add(option);
                 }

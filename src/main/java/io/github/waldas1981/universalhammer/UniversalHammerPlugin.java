@@ -67,11 +67,14 @@ public final class UniversalHammerPlugin extends JavaPlugin {
 
         PluginCommand command = getCommand("hammer");
         if (command != null) {
-            HammerCommand executor = new HammerCommand(this, messages, weapons, abilities, progression, cooldowns, summon);
+            HammerCommand executor = new HammerCommand(this, messages, weapons, abilities, progression, cooldowns, summon, resourcePacks);
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         }
         resourcePacks.export();
+        // Anyone already online (e.g. plugin loaded at runtime) gets the
+        // pack immediately instead of waiting for their next join.
+        resourcePacks.sendToOnlinePlayers();
         getLogger().info("Universal Hammer enabled for Paper 26.3; terrain mutation is disabled outside the admin /hammer summon test.");
     }
 
@@ -115,6 +118,8 @@ public final class UniversalHammerPlugin extends JavaPlugin {
         }
         if (resourcePacks != null) {
             resourcePacks.export();
+            // Re-offer the (possibly re-exported) pack to everyone online.
+            resourcePacks.sendToOnlinePlayers();
         }
     }
 

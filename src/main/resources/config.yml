@@ -137,9 +137,9 @@ resource-pack:
   enabled: true
   # Extract the ZIP embedded in this plugin JAR to the plugin data folder.
   auto-export: true
-  # Offer the embedded pack to every player on join (players may decline
-  # unless required is true). Delivery uses the external url below when set,
-  # otherwise the built-in local host.
+  # Offer the embedded pack to every player on join, automatically.
+  # Delivery uses the external url below when set, otherwise the built-in
+  # local host (host auto-detected for same-machine and LAN players).
   send-on-join: true
   # Host the embedded pack from this server itself over HTTP. Open host-port
   # in your firewall / router port forwarding. Restart the server after
@@ -153,7 +153,7 @@ resource-pack:
   # Optional external hosting; when set it takes precedence over host-local-pack.
   url: ""
   sha1: "" # blank = computed from the embedded pack
-  required: false
+  required: true # true = players must accept the pack (declining disconnects them); the hammer needs it
 
 # Visual-only effects are always safe. No block mutation is performed by this
 # version. This switch is reserved for a future protection-checked terrain module.

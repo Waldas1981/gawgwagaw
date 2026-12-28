@@ -243,7 +243,7 @@ public final class HammerConfig {
     }
 
     public boolean resourcePackRequired() {
-        return bool("resource-pack.required", false);
+        return bool("resource-pack.required", true);
     }
 
     /** Host the embedded pack from this server (built-in HTTP server) when no external URL is configured. */

@@ -11,13 +11,19 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -126,7 +132,7 @@ public final class ResourcePackService {
             if (!prepareHost()) {
                 return;
             }
-            url = packUrl(resolvePublicHost(), httpServer.getAddress().getPort());
+            url = packUrl(resolvePublicHost(player), httpServer.getAddress().getPort());
             if (hash.isEmpty()) {
                 hash = packSha1();
             }
@@ -138,6 +144,13 @@ public final class ResourcePackService {
             player.setResourcePack(url, hash, config.resourcePackRequired());
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not request resource pack for " + player.getName(), exception);
+        }
+    }
+
+    /** Re-offers the pack to everyone already online (plugin enable/reload). */
+    public void sendToOnlinePlayers() {
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            send(online);
         }
     }
 
@@ -249,6 +262,20 @@ public final class ResourcePackService {
     }
 
     private String resolvePublicHost() {
+        return resolvePublicHost(null);
+    }
+
+    /**
+     * Host name/IP clients should use to reach the built-in pack host:
+     * configured {@code public-host}, then {@code server-ip}, then — for
+     * same-machine and LAN players — an address derived from the player's
+     * own connection (loopback stays 127.0.0.1; a private/LAN address is
+     * matched against this machine's network interfaces so another device
+     * on the LAN is handed the server's LAN IP instead of 127.0.0.1).
+     * Internet players cannot be auto-detected this way; they fall back to
+     * 127.0.0.1 with a warning unless {@code public-host} is set.
+     */
+    private String resolvePublicHost(Player player) {
         String configured = config.resourcePackPublicHost().trim();
         if (!configured.isEmpty()) {
             return configured;
@@ -257,13 +284,79 @@ public final class ResourcePackService {
         if (serverIp != null && !serverIp.isBlank()) {
             return serverIp.trim();
         }
+        InetAddress remote = player == null ? null : player.getAddress() == null ? null : player.getAddress().getAddress();
+        if (remote != null && remote.isLoopbackAddress()) {
+            return "127.0.0.1";
+        }
+        if (remote instanceof Inet4Address && remote.isSiteLocalAddress()) {
+            String lanHost = pickLanHost(remote.getAddress(), localIpv4Addresses());
+            if (!lanHost.isEmpty()) {
+                return lanHost;
+            }
+        }
         if (!warnedMissingHost) {
             warnedMissingHost = true;
-            plugin.getLogger().warning("resource-pack.public-host is empty and server.properties server-ip is unset; "
-                    + "clients will be given 127.0.0.1. Set resource-pack.public-host to your server's public IP/domain "
-                    + "if players connect remotely.");
+            plugin.getLogger().warning("Could not auto-detect a reachable host for the resource pack "
+                    + "(resource-pack.public-host and server-ip are unset and no LAN address matched); "
+                    + "clients will be given 127.0.0.1. Set resource-pack.public-host to your server's "
+                    + "public IP/domain if players connect remotely.");
         }
         return "127.0.0.1";
+    }
+
+    /** This machine's non-loopback IPv4 interface addresses, as raw 4-byte arrays. */
+    private static List<byte[]> localIpv4Addresses() {
+        List<byte[]> addresses = new ArrayList<>();
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface network = interfaces.nextElement();
+                if (!network.isUp() || network.isLoopback()) {
+                    continue;
+                }
+                Enumeration<InetAddress> interfaceAddresses = network.getInetAddresses();
+                while (interfaceAddresses.hasMoreElements()) {
+                    InetAddress address = interfaceAddresses.nextElement();
+                    if (address instanceof Inet4Address && !address.isLoopbackAddress()) {
+                        addresses.add(address.getAddress());
+                    }
+                }
+            }
+        } catch (SocketException exception) {
+            // Auto-detection is a nicety; the caller falls back to 127.0.0.1.
+        }
+        return addresses;
+    }
+
+    /**
+     * Picks the local IPv4 address sharing the longest subnet prefix with
+     * {@code remote} (at least the first two octets). Returns "" when no
+     * local address is on the same network. Pure and unit-testable.
+     */
+    static String pickLanHost(byte[] remote, List<byte[]> locals) {
+        if (remote == null || remote.length != 4 || locals == null) {
+            return "";
+        }
+        byte[] best = null;
+        int bestMatch = 1;
+        for (byte[] local : locals) {
+            if (local == null || local.length != 4) {
+                continue;
+            }
+            int match = 0;
+            while (match < 4 && local[match] == remote[match]) {
+                match++;
+            }
+            if (match > bestMatch) {
+                bestMatch = match;
+                best = local;
+            }
+        }
+        return best == null ? "" : ipv4String(best);
+    }
+
+    private static String ipv4String(byte[] address) {
+        return (address[0] & 0xFF) + "." + (address[1] & 0xFF) + "." + (address[2] & 0xFF) + "." + (address[3] & 0xFF);
     }
 
     private String packSha1() {

@@ -23,9 +23,16 @@ The local host listens on `resource-pack.host-port` (default `0` = Minecraft ser
 cannot download the pack. The SHA-1 sent to clients is computed from the exact ZIP being served.
 
 The host name in the URL is resolved from `resource-pack.public-host`, then `server.properties`
-`server-ip`, then `127.0.0.1`. If players connect remotely and the console shows `127.0.0.1`, set
-`resource-pack.public-host` to your server's public IP or domain and restart. Players may decline
-the prompt unless `resource-pack.required: true`.
+`server-ip`, then automatically from the player's own connection: same-machine players get
+`127.0.0.1`, and LAN players get this machine's matching LAN IP (so joining from another device on
+the same network works with no configuration). Internet players cannot be auto-detected this way;
+if they connect remotely and the console warns about `127.0.0.1`, set `resource-pack.public-host`
+to your server's public IP or domain and restart. The pack is also re-offered to everyone online on
+plugin enable and `/hammer reload`, and any player can re-request it with `/hammer pack`.
+
+`resource-pack.required` defaults to `true`: Minecraft still shows its prompt, but declining
+disconnects the player, so everyone who stays in game has the pack applied. Set it to `false` only
+if you want clients to be allowed to play with the default (broken) checker models.
 
 ## Optional external hosting
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Made resource-pack delivery fully automatic: the pack is now required by default (`resource-pack.required: true`), re-offered to all online players on enable and `/hammer reload`, re-requestable per-player with `/hammer pack`, and the download host auto-detects same-machine/LAN players (matching LAN IP) instead of always falling back to `127.0.0.1`.
 - Sized the `/hammer summon` impact particles to the actual ground damage: the shockwave, fall telegraph ring, and radial cracks now end exactly at the crater's dug radius (3 blocks, with rings on the 2.5/1.5 depth-step boundaries), backed by large custom-coloured dust rings/bursts and large smoke filling the bowl; the falling hammer also carries a big dust trail particle.
 - Overhauled the procedural crater model: quarter-block heightfield with a deeper parabolic bowl, breccia floor, sharp rim crest and gentler outer wall, hummocky ejecta with radial streaks and secondary mini-craters, one continuously painted top texture (pooled scorch, radial cracks, grassy apron), world-mapped side tiles, and scattered rocks.
 - Added `/hammer summon` (admin test command): a sky-falling hammer along an accelerating, spark-trailed `TransformTrack` with an expanding impact-ring telegraph, impact explosion and layered sounds, a stepped crater (`world.Crater`) with the procedural crater model displayed inside it, a 30-second lodged hammer display, and a decaying earthquake velocity jitter for nearby players. This is the plugin's only terrain mutation; abilities still never change blocks.
