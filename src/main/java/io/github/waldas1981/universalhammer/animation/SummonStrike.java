@@ -5,6 +5,7 @@ import io.github.waldas1981.universalhammer.audio.WeaponSound;
 import io.github.waldas1981.universalhammer.core.TaskRegistry;
 import io.github.waldas1981.universalhammer.weapon.WeaponService;
 import io.github.waldas1981.universalhammer.world.Crater;
+import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -73,11 +74,32 @@ public final class SummonStrike {
     private void onLand(Player owner, Location impact) {
         Crater.apply(impact);
         animations.showCrater(owner, weapons.createCrater(), impact);
-        particles.shockwave(impact, Particle.EXPLOSION, Particle.SMOKE, 4.5);
-        particles.sphere(impact.clone().add(0, 0.4, 0), Particle.SMOKE, 20, 1.8);
+        playCraterParticles(impact);
         sounds.playAt(impact, WeaponSound.IMPACT, 1.5f, 0.7f);
         sounds.playAt(impact, WeaponSound.STORM, 1.2f, 0.6f);
         playEarthquake(owner, impact);
+    }
+
+    /**
+     * Landing particles sized to the ground damage itself: the outer ring
+     * sits exactly on the crater's dug edge ({@link Crater#RADIUS}), the
+     * inner rings on its depth-step boundaries, and the bursts fill the
+     * bowl — all with large custom-coloured dust so the footprint reads
+     * at a glance instead of as a few tiny sparks.
+     */
+    private void playCraterParticles(Location impact) {
+        // Vanilla shockwave + big smoke, capped at the dug radius.
+        particles.shockwave(impact.clone().add(0, 0.18, 0), Particle.EXPLOSION, Particle.LARGE_SMOKE, Crater.RADIUS);
+        // Large custom dust footprint: edge ring, then one ring per depth step.
+        particles.dustRing(impact.clone().add(0, 0.22, 0), Color.fromRGB(125, 240, 255), 3.4f, Crater.RADIUS, 44);
+        particles.dustRing(impact.clone().add(0, 0.10, 0), Color.fromRGB(255, 176, 66), 2.6f, Crater.MID_RADIUS, 36);
+        particles.dustRing(impact.clone().add(0, -0.45, 0), Color.fromRGB(255, 255, 255), 2.2f, Crater.DEEP_RADIUS, 28);
+        // Big coloured debris bursts thrown up out of the bowl.
+        particles.dustBurst(impact.clone().add(0, 0.35, 0), Color.fromRGB(125, 240, 255), 3.0f, 24, 1.1, 0.45, 0.28);
+        particles.dustBurst(impact.clone().add(0, 0.30, 0), Color.fromRGB(255, 140, 40), 2.6f, 16, 1.6, 0.65, 0.34);
+        // Dust cloud filling the bowl, then radial cracks reaching the crater edge.
+        particles.sphere(impact.clone().add(0, 0.55, 0), Particle.LARGE_SMOKE, 20, Crater.RADIUS * 0.62);
+        particles.cracks(impact.clone().add(0, 0.08, 0), Particle.CRIT, Crater.RADIUS, 12);
     }
 
     /**

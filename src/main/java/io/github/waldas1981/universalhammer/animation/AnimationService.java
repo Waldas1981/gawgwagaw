@@ -3,6 +3,8 @@ package io.github.waldas1981.universalhammer.animation;
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.core.TaskRegistry;
 import io.github.waldas1981.universalhammer.weapon.WeaponService;
+import io.github.waldas1981.universalhammer.world.Crater;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.ItemDisplay;
@@ -247,15 +249,19 @@ public final class AnimationService {
             double seconds = Math.min(durationSeconds, tick[0] / 20.0);
             TransformTrack.Value value = track.sample(seconds);
             spring.apply(display, value);
-            // Spark trail behind the hammer, and an expanding ground ring
-            // telegraphing the impact point as it closes in.
+            // Spark trail behind the hammer (plus one big custom dust
+            // particle riding the hammer so the trail reads at distance),
+            // and an expanding ground ring telegraphing the impact point
+            // as it closes in — it settles exactly on the crater's dug
+            // radius (Crater.RADIUS), matching the damage footprint.
             Location hammer = target.clone().add(value.px(), value.py(), value.pz());
             particles.spawn(hammer, Particle.ELECTRIC_SPARK, 2);
             particles.spawn(hammer.clone().add(0, -0.35, 0), Particle.ELECTRIC_SPARK, 1);
+            particles.dust(hammer, Color.fromRGB(125, 240, 255), 2.4f);
             if (tick[0] % 2 == 0) {
                 double progress = seconds / durationSeconds;
                 particles.ring(target.clone().add(0, 0.15, 0), Particle.ELECTRIC_SPARK,
-                        Math.max(0.3, 4.5 * progress), 20);
+                        Math.max(0.3, Crater.RADIUS * progress), 20);
             }
             if (seconds >= durationSeconds) {
                 landSkyFall(id, display, spring, track, onLand, reference);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sized the `/hammer summon` impact particles to the actual ground damage: the shockwave, fall telegraph ring, and radial cracks now end exactly at the crater's dug radius (3 blocks, with rings on the 2.5/1.5 depth-step boundaries), backed by large custom-coloured dust rings/bursts and large smoke filling the bowl; the falling hammer also carries a big dust trail particle.
 - Overhauled the procedural crater model: quarter-block heightfield with a deeper parabolic bowl, breccia floor, sharp rim crest and gentler outer wall, hummocky ejecta with radial streaks and secondary mini-craters, one continuously painted top texture (pooled scorch, radial cracks, grassy apron), world-mapped side tiles, and scattered rocks.
 - Added `/hammer summon` (admin test command): a sky-falling hammer along an accelerating, spark-trailed `TransformTrack` with an expanding impact-ring telegraph, impact explosion and layered sounds, a stepped crater (`world.Crater`) with the procedural crater model displayed inside it, a 30-second lodged hammer display, and a decaying earthquake velocity jitter for nearby players. This is the plugin's only terrain mutation; abilities still never change blocks.
 - Added the GeckoLib-adapted easing families (quad/sine/quart/back/elastic/bounce) to `Easing` with pinned-value tests, owner-only visibility for `playTransformTrack`, and a round-2 research sweep in `docs/ANIMATION_RESEARCH.md` (GeckoLib, FancyNpcs, small Paper display plugins, Minecraft Wiki display format, Paper interpolation-timing notes).

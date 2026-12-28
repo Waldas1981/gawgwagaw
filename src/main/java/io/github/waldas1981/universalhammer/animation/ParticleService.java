@@ -2,6 +2,7 @@ package io.github.waldas1981.universalhammer.animation;
 
 import io.github.waldas1981.universalhammer.config.HammerConfig;
 import io.github.waldas1981.universalhammer.core.Geometry;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -35,6 +36,62 @@ public final class ParticleService {
             return;
         }
         location.getWorld().spawnParticle(particle, location, 1, 0.0, 0.0, 0.0, 0.0);
+    }
+
+    /** Vanilla dust scale range; values above 1 render visibly larger particles. */
+    static float clampDustSize(float size) {
+        if (!Float.isFinite(size)) {
+            return 1.0f;
+        }
+        return Math.max(0.01f, Math.min(4.0f, size));
+    }
+
+    /** One large coloured dust particle at an exact point (custom size/colour). */
+    public void dust(Location location, Color color, float size) {
+        if (location == null || location.getWorld() == null || color == null) {
+            return;
+        }
+        Particle.DustOptions options = new Particle.DustOptions(color, clampDustSize(size));
+        location.getWorld().spawnParticle(Particle.DUST, location, 1, 0.0, 0.0, 0.0, 0.0, options);
+    }
+
+    /**
+     * A burst of large coloured dust particles scattered around a point.
+     * Unlike the exact-point primitives, the scatter offsets and speed give
+     * the particles their outward/upward motion. Counts stay bounded and
+     * respect the configured particle quality.
+     */
+    public void dustBurst(Location center, Color color, float size, int count,
+                          double horizontalSpread, double verticalSpread, double speed) {
+        if (center == null || center.getWorld() == null || color == null || count <= 0
+                || !Double.isFinite(horizontalSpread) || horizontalSpread < 0.0
+                || !Double.isFinite(verticalSpread) || verticalSpread < 0.0
+                || !Double.isFinite(speed) || speed < 0.0) {
+            return;
+        }
+        int scaled = Math.max(1, Math.min(64, (int) Math.ceil(count * qualityMultiplier)));
+        Particle.DustOptions options = new Particle.DustOptions(color, clampDustSize(size));
+        double spreadX = Math.min(8.0, horizontalSpread);
+        double spreadY = Math.min(4.0, verticalSpread);
+        double safeSpeed = Math.min(1.0, speed);
+        center.getWorld().spawnParticle(Particle.DUST, center, scaled,
+                spreadX, spreadY, spreadX, safeSpeed, options);
+    }
+
+    /** A flat ring of large coloured dust particles (e.g. a crater footprint outline). */
+    public void dustRing(Location center, Color color, float size, double radius, int segments) {
+        if (center == null || center.getWorld() == null || color == null || segments <= 0
+                || !Double.isFinite(radius) || radius <= 0.0) {
+            return;
+        }
+        int safeSegments = Math.max(4, Math.min(64, (int) Math.ceil(segments * qualityMultiplier)));
+        double safeRadius = Math.min(32.0, radius);
+        Particle.DustOptions options = new Particle.DustOptions(color, clampDustSize(size));
+        List<Geometry.Point> points = Geometry.ring(center.getX(), center.getY(), center.getZ(), safeRadius, safeSegments);
+        for (Geometry.Point point : points) {
+            Location location = new Location(center.getWorld(), point.x(), point.y(), point.z());
+            center.getWorld().spawnParticle(Particle.DUST, location, 1, 0.0, 0.0, 0.0, 0.0, options);
+        }
     }
 
     public void ring(Location center, Particle particle, double radius, int segments) {

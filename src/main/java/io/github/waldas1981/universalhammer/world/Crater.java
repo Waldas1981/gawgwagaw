@@ -10,24 +10,31 @@ import org.bukkit.block.Block;
  * terrain mutation in the plugin, reachable only through that admin-gated
  * test command. Abilities never change blocks.
  *
- * <p>Profile (horizontal distance from centre, blocks): under 1.5 digs 3
- * deep, under 2.5 digs 2, under {@link #RADIUS} digs 1, beyond that nothing.
- * Bedrock is never broken and digging stops above the world minimum height.
+ * <p>Profile (horizontal distance from centre, blocks): under
+ * {@link #DEEP_RADIUS} digs 3 deep, under {@link #MID_RADIUS} digs 2, under
+ * {@link #RADIUS} digs 1, beyond that nothing. These radii are also the
+ * footprint the summon impact particles are sized to, so the visible
+ * effect and the damaged ground line up exactly. Bedrock is never broken
+ * and digging stops above the world minimum height.
  */
 public final class Crater {
 
     /** Horizontal radius (blocks) beyond which columns are untouched. */
     public static final double RADIUS = 3.0;
+    /** Radius inside which columns dig 2 deep (the outer step down to 1 is {@link #RADIUS}). */
+    public static final double MID_RADIUS = 2.5;
+    /** Radius inside which columns dig deepest (3 blocks). */
+    public static final double DEEP_RADIUS = 1.5;
 
     private Crater() {
     }
 
     /** Dig depth for a column at horizontal distance {@code distance} from the centre. */
     public static int depthAt(double distance) {
-        if (distance < 1.5) {
+        if (distance < DEEP_RADIUS) {
             return 3;
         }
-        if (distance < 2.5) {
+        if (distance < MID_RADIUS) {
             return 2;
         }
         if (distance < RADIUS) {
