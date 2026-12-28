@@ -3,7 +3,7 @@ package io.github.waldas1981.universalhammer.animation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.function.DoubleUnaryFunction;
+import java.util.function.DoubleUnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class EasingTest {
 
-    private static final List<DoubleUnaryFunction> EXTENDED_FAMILIES = List.of(
+    private static final List<DoubleUnaryOperator> EXTENDED_FAMILIES = List.of(
             Easing::easeInQuad, Easing::easeOutQuad, Easing::easeInOutQuad,
             Easing::easeInSine, Easing::easeOutSine, Easing::easeInOutSine,
             Easing::easeInQuart, Easing::easeOutQuart, Easing::easeInOutQuart,
@@ -24,7 +24,7 @@ class EasingTest {
 
     @Test
     void extendedFamiliesHitExactEndpoints() {
-        for (DoubleUnaryFunction easing : EXTENDED_FAMILIES) {
+        for (DoubleUnaryOperator easing : EXTENDED_FAMILIES) {
             assertEquals(0.0, easing.applyAsDouble(0.0), 1.0e-9);
             assertEquals(1.0, easing.applyAsDouble(1.0), 1.0e-9);
             // Inputs clamp like the cubic family; outputs then hit endpoints.
